@@ -573,7 +573,8 @@ int SDL_imageFilterAbsDiff(unsigned char *Src1, unsigned char *Src2, unsigned ch
 
 	/* C routine to process image */
 	for (i = istart; i < length; i++) {
-		result = abs((int) *cursrc1 - (int) *cursrc2);
+		/* |S1 - S2| without abs(): MSVC 19.51 /O2 drops the abs() when vectorizing this loop */
+		result = (*cursrc1 > *cursrc2) ? (int) *cursrc1 - (int) *cursrc2 : (int) *cursrc2 - (int) *cursrc1;
 		*curdst = (unsigned char) result;
 		/* Advance pointers */
 		cursrc1++;
