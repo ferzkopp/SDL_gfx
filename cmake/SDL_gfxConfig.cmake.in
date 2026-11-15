@@ -1,0 +1,24 @@
+@PACKAGE_INIT@
+
+# SDL_gfx CMake package (SDL 1.2)
+#
+#   find_package(SDL_gfx REQUIRED)
+#   target_link_libraries(app PRIVATE SDL_gfx::SDL_gfx)
+#
+# Imported targets (depending on how SDL_gfx was built):
+#   SDL_gfx::SDL_gfx         shared library (alias of SDL_gfx-static if only the static library exists)
+#   SDL_gfx::SDL_gfx-static  static library
+#
+# SDL 1.2 itself is located with CMake's FindSDL module (target SDL::SDL); set CMAKE_PREFIX_PATH or
+# the SDLDIR environment variable if it is not found automatically.
+
+include(CMakeFindDependencyMacro)
+find_dependency(SDL @SDLGFX_SDL_REQUIRED_VERSION@)
+
+include("${CMAKE_CURRENT_LIST_DIR}/SDL_gfxTargets.cmake")
+
+if(NOT TARGET SDL_gfx::SDL_gfx AND TARGET SDL_gfx::SDL_gfx-static)
+    add_library(SDL_gfx::SDL_gfx ALIAS SDL_gfx::SDL_gfx-static)
+endif()
+
+check_required_components(SDL_gfx)

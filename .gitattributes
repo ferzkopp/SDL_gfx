@@ -1,0 +1,18 @@
+# Normalize text files to LF in the repository; check out with native line endings.
+* text=auto
+
+*.c     text diff=cpp
+*.h     text diff=cpp
+*.cmake text
+*.in    text
+*.json  text
+*.md    text
+*.txt   text
+*.sh    text eol=lf
+*.ps1   text eol=crlf
+
+*.bmp   binary
+*.fnt   binary
+*.png   binary
+*.jpg   binary
+*.zip   binary

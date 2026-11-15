@@ -1,0 +1,27 @@
+# CMake build trees (presets use build/<preset>) and local user presets
+/build/
+/out/
+CMakeUserPresets.json
+compile_commands.json
+
+# Compiler / IDE artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Editor backups
+*~
+*.swp
