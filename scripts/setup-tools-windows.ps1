@@ -43,9 +43,16 @@ $extraPaths = @(
     "$env:ProgramFiles\Graphviz\bin",
     "$env:ProgramFiles\GitHub CLI"
 )
-foreach ($p in $extraPaths) {
-    if ((Test-Path $p) -and (($env:PATH -split ';') -notcontains $p)) { $env:PATH = "$env:PATH;$p" }
+
+function Update-SessionPath {
+    # Pick up PATH changes made by installers (registry) without opening a new terminal.
+    $machine = [Environment]::GetEnvironmentVariable('PATH', 'Machine')
+    $user = [Environment]::GetEnvironmentVariable('PATH', 'User')
+    $parts = @($env:PATH -split ';') + @($machine -split ';') + @($user -split ';') + $extraPaths
+    $seen = @{}
+    $env:PATH = (($parts | Where-Object { $_ -and (Test-Path $_) -and -not $seen.ContainsKey($_.ToLower()) -and ($seen[$_.ToLower()] = $true) }) -join ';')
 }
+Update-SessionPath
 
 if (-not $CheckOnly) {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'winget not found (install "App Installer" from the Microsoft Store).' }
@@ -56,6 +63,7 @@ if (-not $CheckOnly) {
         winget install --exact --id $pkg.Id --silent --accept-package-agreements --accept-source-agreements
         if ($LASTEXITCODE -ne 0) { Write-Warning "winget install $($pkg.Id) returned $LASTEXITCODE" }
     }
+    Update-SessionPath
 }
 
 Write-Host ''

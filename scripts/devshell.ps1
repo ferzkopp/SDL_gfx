@@ -37,4 +37,9 @@ if (-not $__vsPath) {
 
 Import-Module (Join-Path $__vsPath 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
 Enter-VsDevShell -VsInstallPath $__vsPath -SkipAutomaticLocation -DevCmdArguments "-arch=$Arch -host_arch=amd64 -no_logo" | Out-Null
+
+# LLVM (clang-format, clang-tidy) and Cppcheck installers do not add themselves to PATH.
+foreach ($__dir in @("$env:ProgramFiles\LLVM\bin", "$env:ProgramFiles\Cppcheck")) {
+    if ((Test-Path $__dir) -and (($env:PATH -split ';') -notcontains $__dir)) { $env:PATH = "$__dir;$env:PATH" }
+}
 Write-Host "MSVC developer environment: $__vsPath ($Arch)"
