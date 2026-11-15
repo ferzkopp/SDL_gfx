@@ -38,7 +38,7 @@ environment variable (CMake's FindSDL module), or with a git-ignored `CMakeUserP
 ## Windows
 
 Requirements: Windows 10/11 x64, [Visual Studio 2022 or later](https://visualstudio.microsoft.com/)
-with the *Desktop development with C++* workload, Git, CMake ≥ 3.21, Python 3.
+with the *Desktop development with C++* workload, Git, CMake â‰¥ 3.21, Python 3.
 
 1. Install the remaining tools (Ninja, LLVM clang-format/clang-tidy, Doxygen, cppcheck; optional
    Graphviz and GitHub CLI) system-wide via winget. Open a new terminal afterwards.
@@ -47,7 +47,7 @@ with the *Desktop development with C++* workload, Git, CMake ≥ 3.21, Python 3.
    powershell -ExecutionPolicy Bypass -File .\scripts\setup-tools-windows.ps1
    ```
 
-2. Build and install SDL 1.2 into `<root>\install\sdl1` — classic SDL 1.2 (default):
+2. Build and install SDL 1.2 into `<root>\install\sdl1` â€” classic SDL 1.2 (default):
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdl-windows.ps1
@@ -108,6 +108,17 @@ Recommended extensions are listed in `.vscode/extensions.json` (CMake Tools, C/C
 - *Build*, *Test* (CTest) and *Debug* are available from the status bar / CMake side bar.
 - `.vscode/launch.json` debugs the selected launch target with the working directory set to the
   executable folder, where the sample images and fonts are copied.
+
+## Code style and static analysis
+
+- Formatting is defined in `.clang-format` (tabs, Linux brace style, existing line breaks kept).
+  Run `scripts/format.ps1` (Windows) or `scripts/format.sh` (Linux) to format all sources, or add
+  `-Check` / `--check` to verify only. Files in `.clang-format-ignore` are skipped. The bulk
+  reformatting commit is listed in `.git-blame-ignore-revs`; enable it locally with
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+- `scripts/analyze.ps1` runs MSVC `/analyze` (preset `win-analyze`), clang-tidy (`.clang-tidy`) and
+  cppcheck on the library sources and writes reports to `build/analysis/`; `scripts/analyze.sh` runs
+  clang-tidy and cppcheck on Linux. Use `-Strict` / `--strict` to fail on any finding.
 
 ## Build options
 

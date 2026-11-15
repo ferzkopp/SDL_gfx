@@ -44,17 +44,17 @@ extern "C" {
 	/*!
 	\brief Highest possible rate supported by framerate controller in Hz (1/s).
 	*/
-#define FPS_UPPER_LIMIT		200
+#define FPS_UPPER_LIMIT 200
 
 	/*!
 	\brief Lowest possible rate supported by framerate controller in Hz (1/s).
 	*/
-#define FPS_LOWER_LIMIT		1
+#define FPS_LOWER_LIMIT 1
 
 	/*!
 	\brief Default rate of framerate controller in Hz (1/s).
 	*/
-#define FPS_DEFAULT		30
+#define FPS_DEFAULT 30
 
 	/*! 
 	\brief Structure holding the state and timing information of the framerate controller. 
@@ -70,25 +70,25 @@ extern "C" {
 	/* ---- Function Prototypes */
 
 #ifdef _MSC_VER
-#  if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
-#    define SDL_FRAMERATE_SCOPE __declspec(dllexport)
-#  else
-#    ifdef LIBSDL_GFX_DLL_IMPORT
-#      define SDL_FRAMERATE_SCOPE __declspec(dllimport)
-#    endif
-#  endif
+#if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
+#define SDL_FRAMERATE_SCOPE __declspec(dllexport)
+#else
+#ifdef LIBSDL_GFX_DLL_IMPORT
+#define SDL_FRAMERATE_SCOPE __declspec(dllimport)
+#endif
+#endif
 #endif
 #ifndef SDL_FRAMERATE_SCOPE
-#  define SDL_FRAMERATE_SCOPE extern
+#define SDL_FRAMERATE_SCOPE extern
 #endif
 
 	/* Functions return 0 or value for sucess and -1 for error */
 
-	SDL_FRAMERATE_SCOPE void SDL_initFramerate(FPSmanager * manager);
-	SDL_FRAMERATE_SCOPE int SDL_setFramerate(FPSmanager * manager, Uint32 rate);
-	SDL_FRAMERATE_SCOPE int SDL_getFramerate(FPSmanager * manager);
-	SDL_FRAMERATE_SCOPE int SDL_getFramecount(FPSmanager * manager);
-	SDL_FRAMERATE_SCOPE Uint32 SDL_framerateDelay(FPSmanager * manager);
+	SDL_FRAMERATE_SCOPE void SDL_initFramerate(FPSmanager *manager);
+	SDL_FRAMERATE_SCOPE int SDL_setFramerate(FPSmanager *manager, Uint32 rate);
+	SDL_FRAMERATE_SCOPE int SDL_getFramerate(FPSmanager *manager);
+	SDL_FRAMERATE_SCOPE int SDL_getFramecount(FPSmanager *manager);
+	SDL_FRAMERATE_SCOPE Uint32 SDL_framerateDelay(FPSmanager *manager);
 
 	/* --- */
 
@@ -97,4 +97,4 @@ extern "C" {
 }
 #endif
 
-#endif				/* _SDL_framerate_h */
+#endif /* _SDL_framerate_h */

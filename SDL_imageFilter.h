@@ -38,16 +38,16 @@ extern "C" {
 	/* ---- Function Prototypes */
 
 #ifdef _MSC_VER
-#  if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
-#    define SDL_IMAGEFILTER_SCOPE __declspec(dllexport)
-#  else
-#    ifdef LIBSDL_GFX_DLL_IMPORT
-#      define SDL_IMAGEFILTER_SCOPE __declspec(dllimport)
-#    endif
-#  endif
+#if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
+#define SDL_IMAGEFILTER_SCOPE __declspec(dllexport)
+#else
+#ifdef LIBSDL_GFX_DLL_IMPORT
+#define SDL_IMAGEFILTER_SCOPE __declspec(dllimport)
+#endif
+#endif
 #endif
 #ifndef SDL_IMAGEFILTER_SCOPE
-#  define SDL_IMAGEFILTER_SCOPE extern
+#define SDL_IMAGEFILTER_SCOPE extern
 #endif
 
 	/* Comments:                                                                           */
@@ -212,4 +212,4 @@ extern "C" {
 }
 #endif
 
-#endif				/* _SDL_imageFilter_h */
+#endif /* _SDL_imageFilter_h */

@@ -59,17 +59,16 @@ reset delay interpolation.
 
 \param manager Pointer to the framerate manager.
 */
-void SDL_initFramerate(FPSmanager * manager)
+void SDL_initFramerate(FPSmanager *manager)
 {
 	/*
 	* Store some sane values 
 	*/
 	manager->framecount = 0;
 	manager->rate = FPS_DEFAULT;
-	manager->rateticks = (1000.0f / (float) FPS_DEFAULT);
+	manager->rateticks = (1000.0f / (float)FPS_DEFAULT);
 	manager->baseticks = _getTicks();
 	manager->lastticks = manager->baseticks;
-
 }
 
 /*!
@@ -83,12 +82,12 @@ Rate values must be between FPS_LOWER_LIMIT and FPS_UPPER_LIMIT inclusive to be 
 
 \return 0 for sucess and -1 for error.
 */
-int SDL_setFramerate(FPSmanager * manager, Uint32 rate)
+int SDL_setFramerate(FPSmanager *manager, Uint32 rate)
 {
 	if ((rate >= FPS_LOWER_LIMIT) && (rate <= FPS_UPPER_LIMIT)) {
 		manager->framecount = 0;
 		manager->rate = rate;
-		manager->rateticks = (1000.0f / (float) rate);
+		manager->rateticks = (1000.0f / (float)rate);
 		return (0);
 	} else {
 		return (-1);
@@ -104,7 +103,7 @@ Get the currently set framerate of the manager.
 
 \return Current framerate in Hz or -1 for error.
 */
-int SDL_getFramerate(FPSmanager * manager)
+int SDL_getFramerate(FPSmanager *manager)
 {
 	if (manager == NULL) {
 		return (-1);
@@ -123,7 +122,7 @@ A frame is counted each time SDL_framerateDelay is called.
 
 \return Current frame count or -1 for error.
 */
-int SDL_getFramecount(FPSmanager * manager)
+int SDL_getFramecount(FPSmanager *manager)
 {
 	if (manager == NULL) {
 		return (-1);
@@ -143,7 +142,7 @@ drawing too slow), the delay is zero and the delay interpolation is reset.
 
 \return The time that passed since the last call to the function in ms. May return 0.
 */
-Uint32 SDL_framerateDelay(FPSmanager * manager)
+Uint32 SDL_framerateDelay(FPSmanager *manager)
 {
 	Uint32 current_ticks;
 	Uint32 target_ticks;
@@ -175,7 +174,7 @@ Uint32 SDL_framerateDelay(FPSmanager * manager)
 	current_ticks = _getTicks();
 	time_passed = current_ticks - manager->lastticks;
 	manager->lastticks = current_ticks;
-	target_ticks = manager->baseticks + (Uint32) ((float) manager->framecount * manager->rateticks);
+	target_ticks = manager->baseticks + (Uint32)((float)manager->framecount * manager->rateticks);
 
 	if (current_ticks <= target_ticks) {
 		the_delay = target_ticks - current_ticks;

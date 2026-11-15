@@ -58,7 +58,7 @@ typedef struct tColorY {
 /*! 
 \brief Returns maximum of two numbers a and b.
 */
-#define MAX(a,b)    (((a) > (b)) ? (a) : (b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
 
 /*! 
 \brief Number of guard rows added to destination surfaces.
@@ -75,19 +75,18 @@ to a situation where the program can segfault.
 /*!
 \brief Lower limit of absolute zoom factor or rotation degrees.
 */
-#define VALUE_LIMIT	0.001
+#define VALUE_LIMIT 0.001
 
 /*!
 \brief Returns colorkey info for a surface
 */
 Uint32 _colorkey(SDL_Surface *src)
 {
-	Uint32 key = 0; 
+	Uint32 key = 0;
 #if (SDL_MINOR_VERSION == 3)
 	SDL_GetColorKey(src, &key);
 #else
-	if (src) 
-	{
+	if (src) {
 		key = src->format->colorkey;
 	}
 #endif
@@ -110,7 +109,7 @@ Assumes dst surface was allocated with the correct dimensions.
 
 \return 0 for success or -1 for error.
 */
-int _shrinkSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int factorx, int factory)
+int _shrinkSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int factorx, int factory)
 {
 	int x, y, dx, dy, sgap, dgap, ra, ga, ba, aa;
 	int n_average;
@@ -122,63 +121,63 @@ int _shrinkSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int factorx, int fa
 	*/
 
 	/* Precalculate division factor */
-	n_average = factorx*factory;
+	n_average = factorx * factory;
 
 	/*
 	* Scan destination
 	*/
-	sp = (tColorRGBA *) src->pixels;
+	sp = (tColorRGBA *)src->pixels;
 	sgap = src->pitch - src->w * 4;
 
-	dp = (tColorRGBA *) dst->pixels;
+	dp = (tColorRGBA *)dst->pixels;
 	dgap = dst->pitch - dst->w * 4;
 
 	for (y = 0; y < dst->h; y++) {
 
-		osp=sp;
+		osp = sp;
 		for (x = 0; x < dst->w; x++) {
 
 			/* Trace out source box and accumulate */
-			oosp=sp;
-			ra=ga=ba=aa=0;
-			for (dy=0; dy < factory; dy++) {
-				for (dx=0; dx < factorx; dx++) {
+			oosp = sp;
+			ra = ga = ba = aa = 0;
+			for (dy = 0; dy < factory; dy++) {
+				for (dx = 0; dx < factorx; dx++) {
 					ra += sp->r;
 					ga += sp->g;
 					ba += sp->b;
 					aa += sp->a;
 
 					sp++;
-				} 
+				}
 				/* src dx loop */
-				sp = (tColorRGBA *)((Uint8*)sp + (src->pitch - 4*factorx)); // next y
+				sp = (tColorRGBA *)((Uint8 *)sp + (src->pitch - 4 * factorx)); // next y
 			}
 			/* src dy loop */
 
 			/* next box-x */
-			sp = (tColorRGBA *)((Uint8*)oosp + 4*factorx);
+			sp = (tColorRGBA *)((Uint8 *)oosp + 4 * factorx);
 
 			/* Store result in destination */
-			dp->r = ra/n_average;
-			dp->g = ga/n_average;
-			dp->b = ba/n_average;
-			dp->a = aa/n_average;
+			dp->r = ra / n_average;
+			dp->g = ga / n_average;
+			dp->b = ba / n_average;
+			dp->a = aa / n_average;
 
 			/*
 			* Advance destination pointer 
 			*/
 			dp++;
-		} 
+		}
 		/* dst x loop */
 
 		/* next box-y */
-		sp = (tColorRGBA *)((Uint8*)osp + src->pitch*factory);
+		sp = (tColorRGBA *)((Uint8 *)osp + src->pitch * factory);
 
 		/*
 		* Advance destination pointers 
 		*/
-		dp = (tColorRGBA *) ((Uint8 *) dp + dgap);
-	} 
+		dp = (tColorRGBA *)((Uint8 *)dp + dgap);
+	}
 	/* dst y loop */
 
 	return (0);
@@ -199,7 +198,7 @@ Assumes dst surface was allocated with the correct dimensions.
 
 \return 0 for success or -1 for error.
 */
-int _shrinkSurfaceY(SDL_Surface * src, SDL_Surface * dst, int factorx, int factory)
+int _shrinkSurfaceY(SDL_Surface *src, SDL_Surface *dst, int factorx, int factory)
 {
 	int x, y, dx, dy, sgap, dgap, a;
 	int n_average;
@@ -211,58 +210,58 @@ int _shrinkSurfaceY(SDL_Surface * src, SDL_Surface * dst, int factorx, int facto
 	*/
 
 	/* Precalculate division factor */
-	n_average = factorx*factory;
+	n_average = factorx * factory;
 
 	/*
 	* Scan destination
 	*/
-	sp = (Uint8 *) src->pixels;
+	sp = (Uint8 *)src->pixels;
 	sgap = src->pitch - src->w;
 
-	dp = (Uint8 *) dst->pixels;
+	dp = (Uint8 *)dst->pixels;
 	dgap = dst->pitch - dst->w;
 
-	for (y = 0; y < dst->h; y++) {    
+	for (y = 0; y < dst->h; y++) {
 
-		osp=sp;
+		osp = sp;
 		for (x = 0; x < dst->w; x++) {
 
 			/* Trace out source box and accumulate */
-			oosp=sp;
-			a=0;
-			for (dy=0; dy < factory; dy++) {
-				for (dx=0; dx < factorx; dx++) {
+			oosp = sp;
+			a = 0;
+			for (dy = 0; dy < factory; dy++) {
+				for (dx = 0; dx < factorx; dx++) {
 					a += (*sp);
-					/* next x */           
+					/* next x */
 					sp++;
-				} 
-				/* end src dx loop */         
+				}
+				/* end src dx loop */
 				/* next y */
-				sp = (Uint8 *)((Uint8*)sp + (src->pitch - factorx)); 
-			} 
+				sp = (Uint8 *)((Uint8 *)sp + (src->pitch - factorx));
+			}
 			/* end src dy loop */
 
 			/* next box-x */
-			sp = (Uint8 *)((Uint8*)oosp + factorx);
+			sp = (Uint8 *)((Uint8 *)oosp + factorx);
 
 			/* Store result in destination */
-			*dp = a/n_average;
+			*dp = a / n_average;
 
 			/*
 			* Advance destination pointer 
 			*/
 			dp++;
-		} 
+		}
 		/* end dst x loop */
 
 		/* next box-y */
-		sp = (Uint8 *)((Uint8*)osp + src->pitch*factory);
+		sp = (Uint8 *)((Uint8 *)osp + src->pitch * factory);
 
 		/*
 		* Advance destination pointers 
 		*/
 		dp = (Uint8 *)((Uint8 *)dp + dgap);
-	} 
+	}
 	/* end dst y loop */
 
 	return (0);
@@ -283,7 +282,7 @@ Assumes dst surface was allocated with the correct dimensions.
 
 \return 0 for success or -1 for error.
 */
-int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy, int smooth)
+int _zoomSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy, int smooth)
 {
 	int x, y, sx, sy, ssx, ssy, *sax, *say, *csax, *csay, *salast, csx, csy, ex, ey, cx, cy, sstep, sstepx, sstepy;
 	tColorRGBA *c00, *c01, *c10, *c11;
@@ -293,10 +292,10 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 	/*
 	* Allocate memory for row/column increments 
 	*/
-	if ((sax = (int *) malloc((dst->w + 1) * sizeof(Uint32))) == NULL) {
+	if ((sax = (int *)malloc((dst->w + 1) * sizeof(Uint32))) == NULL) {
 		return (-1);
 	}
-	if ((say = (int *) malloc((dst->h + 1) * sizeof(Uint32))) == NULL) {
+	if ((say = (int *)malloc((dst->h + 1) * sizeof(Uint32))) == NULL) {
 		free(sax);
 		return (-1);
 	}
@@ -307,11 +306,11 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 	spixelw = (src->w - 1);
 	spixelh = (src->h - 1);
 	if (smooth) {
-		sx = (int) (65536.0 * (float) spixelw / (float) (dst->w - 1));
-		sy = (int) (65536.0 * (float) spixelh / (float) (dst->h - 1));
+		sx = (int)(65536.0 * (float)spixelw / (float)(dst->w - 1));
+		sy = (int)(65536.0 * (float)spixelh / (float)(dst->h - 1));
 	} else {
-		sx = (int) (65536.0 * (float) (src->w) / (float) (dst->w));
-		sy = (int) (65536.0 * (float) (src->h) / (float) (dst->h));
+		sx = (int)(65536.0 * (float)(src->w) / (float)(dst->w));
+		sy = (int)(65536.0 * (float)(src->h) / (float)(dst->h));
 	}
 
 	/* Maximum scaled source size */
@@ -327,8 +326,8 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 		csx += sx;
 
 		/* Guard from overflows */
-		if (csx > ssx) { 
-			csx = ssx; 
+		if (csx > ssx) {
+			csx = ssx;
 		}
 	}
 
@@ -346,10 +345,10 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 		}
 	}
 
-	sp = (tColorRGBA *) src->pixels;
-	dp = (tColorRGBA *) dst->pixels;
+	sp = (tColorRGBA *)src->pixels;
+	dp = (tColorRGBA *)dst->pixels;
 	dgap = dst->pitch - dst->w * 4;
-	spixelgap = src->pitch/4;
+	spixelgap = src->pitch / 4;
 
 	if (flipx) sp += spixelw;
 	if (flipy) sp += (spixelgap * spixelh);
@@ -411,12 +410,12 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 				dp->b = (((t2 - t1) * ey) >> 16) + t1;
 				t1 = ((((c01->a - c00->a) * ex) >> 16) + c00->a) & 0xff;
 				t2 = ((((c11->a - c10->a) * ex) >> 16) + c10->a) & 0xff;
-				dp->a = (((t2 - t1) * ey) >> 16) + t1;				
+				dp->a = (((t2 - t1) * ey) >> 16) + t1;
 				/*
 				* Advance source pointer x
 				*/
 				salast = csax;
-				csax++;				
+				csax++;
 				sstep = (*csax >> 16) - (*salast >> 16);
 				if (flipx) {
 					sp -= sstep;
@@ -436,7 +435,7 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 			csay++;
 			sstep = (*csay >> 16) - (*salast >> 16);
 			sstep *= spixelgap;
-			if (flipy) { 
+			if (flipy) {
 				sp = csp - sstep;
 			} else {
 				sp = csp + sstep;
@@ -445,12 +444,12 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 			/*
 			* Advance destination pointer y
 			*/
-			dp = (tColorRGBA *) ((Uint8 *) dp + dgap);
+			dp = (tColorRGBA *)((Uint8 *)dp + dgap);
 		}
 	} else {
 		/*
 		* Non-Interpolating Zoom 
-		*/		
+		*/
 		csay = say;
 		for (y = 0; y < dst->h; y++) {
 			csp = sp;
@@ -465,7 +464,7 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 				* Advance source pointer x
 				*/
 				salast = csax;
-				csax++;				
+				csax++;
 				sstep = (*csax >> 16) - (*salast >> 16);
 				if (flipx) sstep = -sstep;
 				sp += sstep;
@@ -482,13 +481,13 @@ int _zoomSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy,
 			csay++;
 			sstep = (*csay >> 16) - (*salast >> 16);
 			sstep *= spixelgap;
-			if (flipy) sstep = -sstep;			
+			if (flipy) sstep = -sstep;
 			sp = csp + sstep;
 
 			/*
 			* Advance destination pointer y
 			*/
-			dp = (tColorRGBA *) ((Uint8 *) dp + dgap);
+			dp = (tColorRGBA *)((Uint8 *)dp + dgap);
 		}
 	}
 
@@ -516,7 +515,7 @@ Assumes dst surface was allocated with the correct dimensions.
 
 \return 0 for success or -1 for error.
 */
-int _zoomSurfaceY(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy)
+int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 {
 	int x, y;
 	Uint32 *sax, *say, *csax, *csay;
@@ -527,10 +526,10 @@ int _zoomSurfaceY(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy)
 	/*
 	* Allocate memory for row increments 
 	*/
-	if ((sax = (Uint32 *) malloc((dst->w + 1) * sizeof(Uint32))) == NULL) {
+	if ((sax = (Uint32 *)malloc((dst->w + 1) * sizeof(Uint32))) == NULL) {
 		return (-1);
 	}
-	if ((say = (Uint32 *) malloc((dst->h + 1) * sizeof(Uint32))) == NULL) {
+	if ((say = (Uint32 *)malloc((dst->h + 1) * sizeof(Uint32))) == NULL) {
 		free(sax);
 		return (-1);
 	}
@@ -538,12 +537,12 @@ int _zoomSurfaceY(SDL_Surface * src, SDL_Surface * dst, int flipx, int flipy)
 	/*
 	* Pointer setup 
 	*/
-	sp = csp = (Uint8 *) src->pixels;
-	dp = (Uint8 *) dst->pixels;
+	sp = csp = (Uint8 *)src->pixels;
+	dp = (Uint8 *)dst->pixels;
 	dgap = dst->pitch - dst->w;
 
-	if (flipx) csp += (src->w-1);
-	if (flipy) csp  = ( (Uint8*)csp + src->pitch*(src->h-1) );
+	if (flipx) csp += (src->w - 1);
+	if (flipy) csp = ((Uint8 *)csp + src->pitch * (src->h - 1));
 
 	/*
 	* Precalculate row increments 
@@ -635,7 +634,7 @@ Assumes dst surface was allocated with the correct dimensions.
 \param flipy Flag indicating vertical mirroring should be applied.
 \param smooth Flag indicating anti-aliasing should be used.
 */
-void _transformSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int cx, int cy, int isin, int icos, int flipx, int flipy, int smooth)
+void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int isin, int icos, int flipx, int flipy, int smooth)
 {
 	int x, y, t1, t2, dx, dy, xd, yd, sdx, sdy, ax, ay, ex, ey, sw, sh;
 	tColorRGBA c00, c01, c10, c11, cswap;
@@ -651,7 +650,7 @@ void _transformSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int cx, int cy,
 	ay = (cy << 16) - (isin * cx);
 	sw = src->w - 1;
 	sh = src->h - 1;
-	pc = (tColorRGBA*) dst->pixels;
+	pc = (tColorRGBA *)dst->pixels;
 	gap = dst->pitch - dst->w * 4;
 
 	/*
@@ -667,24 +666,32 @@ void _transformSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int cx, int cy,
 				dy = (sdy >> 16);
 				if (flipx) dx = sw - dx;
 				if (flipy) dy = sh - dy;
-				if ((dx > -1) && (dy > -1) && (dx < (src->w-1)) && (dy < (src->h-1))) {
-					sp = (tColorRGBA *)src->pixels;;
-					sp += ((src->pitch/4) * dy);
+				if ((dx > -1) && (dy > -1) && (dx < (src->w - 1)) && (dy < (src->h - 1))) {
+					sp = (tColorRGBA *)src->pixels;
+					sp += ((src->pitch / 4) * dy);
 					sp += dx;
 					c00 = *sp;
 					sp += 1;
 					c01 = *sp;
-					sp += (src->pitch/4);
+					sp += (src->pitch / 4);
 					c11 = *sp;
 					sp -= 1;
 					c10 = *sp;
 					if (flipx) {
-						cswap = c00; c00=c01; c01=cswap;
-						cswap = c10; c10=c11; c11=cswap;
+						cswap = c00;
+						c00 = c01;
+						c01 = cswap;
+						cswap = c10;
+						c10 = c11;
+						c11 = cswap;
 					}
 					if (flipy) {
-						cswap = c00; c00=c10; c10=cswap;
-						cswap = c01; c01=c11; c11=cswap;
+						cswap = c00;
+						c00 = c10;
+						c10 = cswap;
+						cswap = c01;
+						c01 = c11;
+						c11 = cswap;
 					}
 					/*
 					* Interpolate colors 
@@ -708,7 +715,7 @@ void _transformSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int cx, int cy,
 				sdy += isin;
 				pc++;
 			}
-			pc = (tColorRGBA *) ((Uint8 *) pc + gap);
+			pc = (tColorRGBA *)((Uint8 *)pc + gap);
 		}
 	} else {
 		for (y = 0; y < dst->h; y++) {
@@ -716,12 +723,12 @@ void _transformSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int cx, int cy,
 			sdx = (ax + (isin * dy)) + xd;
 			sdy = (ay - (icos * dy)) + yd;
 			for (x = 0; x < dst->w; x++) {
-				dx = (short) (sdx >> 16);
-				dy = (short) (sdy >> 16);
-				if (flipx) dx = (src->w-1)-dx;
-				if (flipy) dy = (src->h-1)-dy;
+				dx = (short)(sdx >> 16);
+				dy = (short)(sdy >> 16);
+				if (flipx) dx = (src->w - 1) - dx;
+				if (flipy) dy = (src->h - 1) - dy;
 				if ((dx >= 0) && (dy >= 0) && (dx < src->w) && (dy < src->h)) {
-					sp = (tColorRGBA *) ((Uint8 *) src->pixels + src->pitch * dy);
+					sp = (tColorRGBA *)((Uint8 *)src->pixels + src->pitch * dy);
 					sp += dx;
 					*pc = *sp;
 				}
@@ -729,7 +736,7 @@ void _transformSurfaceRGBA(SDL_Surface * src, SDL_Surface * dst, int cx, int cy,
 				sdy += isin;
 				pc++;
 			}
-			pc = (tColorRGBA *) ((Uint8 *) pc + gap);
+			pc = (tColorRGBA *)((Uint8 *)pc + gap);
 		}
 	}
 }
@@ -752,7 +759,7 @@ Assumes dst surface was allocated with the correct dimensions.
 \param flipx Flag indicating horizontal mirroring should be applied.
 \param flipy Flag indicating vertical mirroring should be applied.
 */
-void transformSurfaceY(SDL_Surface * src, SDL_Surface * dst, int cx, int cy, int isin, int icos, int flipx, int flipy)
+void transformSurfaceY(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int isin, int icos, int flipx, int flipy)
 {
 	int x, y, dx, dy, xd, yd, sdx, sdy, ax, ay, sw, sh;
 	tColorY *pc, *sp;
@@ -767,11 +774,11 @@ void transformSurfaceY(SDL_Surface * src, SDL_Surface * dst, int cx, int cy, int
 	ay = (cy << 16) - (isin * cx);
 	sw = src->w - 1;
 	sh = src->h - 1;
-	pc = (tColorY*) dst->pixels;
+	pc = (tColorY *)dst->pixels;
 	gap = dst->pitch - dst->w;
 	/*
 	* Clear surface to colorkey 
-	*/ 	
+	*/
 	memset(pc, (int)(_colorkey(src) & 0xff), dst->pitch * dst->h);
 	/*
 	* Iterate through destination surface 
@@ -781,12 +788,12 @@ void transformSurfaceY(SDL_Surface * src, SDL_Surface * dst, int cx, int cy, int
 		sdx = (ax + (isin * dy)) + xd;
 		sdy = (ay - (icos * dy)) + yd;
 		for (x = 0; x < dst->w; x++) {
-			dx = (short) (sdx >> 16);
-			dy = (short) (sdy >> 16);
-			if (flipx) dx = (src->w-1)-dx;
-			if (flipy) dy = (src->h-1)-dy;
+			dx = (short)(sdx >> 16);
+			dy = (short)(sdy >> 16);
+			if (flipx) dx = (src->w - 1) - dx;
+			if (flipy) dy = (src->h - 1) - dy;
 			if ((dx >= 0) && (dy >= 0) && (dx < src->w) && (dy < src->h)) {
-				sp = (tColorY *) (src->pixels);
+				sp = (tColorY *)(src->pixels);
 				sp += (src->pitch * dy + dx);
 				*pc = *sp;
 			}
@@ -811,30 +818,30 @@ not scanning or interpolation takes place. Input surface must be 32 bit.
 
 \returns The new, rotated surface; or NULL for surfaces with incorrect input format.
 */
-SDL_Surface* rotateSurface90Degrees(SDL_Surface* src, int numClockwiseTurns) 
+SDL_Surface *rotateSurface90Degrees(SDL_Surface *src, int numClockwiseTurns)
 {
 	int row, col, newWidth, newHeight;
 	int bpp, src_ipr, dst_ipr;
-	SDL_Surface* dst;
-	Uint32* srcBuf;
-	Uint32* dstBuf;
+	SDL_Surface *dst;
+	Uint32 *srcBuf;
+	Uint32 *dstBuf;
 
 	/* Has to be a valid surface pointer and only 32-bit surfaces (for now) */
 	if (!src || src->format->BitsPerPixel != 32) { return NULL; }
 
 	/* normalize numClockwiseTurns */
-	while(numClockwiseTurns < 0) { numClockwiseTurns += 4; }
+	while (numClockwiseTurns < 0) { numClockwiseTurns += 4; }
 	numClockwiseTurns = (numClockwiseTurns % 4);
 
 	/* if it's even, our new width will be the same as the source surface */
 	newWidth = (numClockwiseTurns % 2) ? (src->h) : (src->w);
 	newHeight = (numClockwiseTurns % 2) ? (src->w) : (src->h);
-	dst = SDL_CreateRGBSurface( src->flags, newWidth, newHeight, src->format->BitsPerPixel,
+	dst = SDL_CreateRGBSurface(src->flags, newWidth, newHeight, src->format->BitsPerPixel,
 		src->format->Rmask,
-		src->format->Gmask, 
-		src->format->Bmask, 
+		src->format->Gmask,
+		src->format->Bmask,
 		src->format->Amask);
-	if(!dst) {
+	if (!dst) {
 		return NULL;
 	}
 
@@ -850,8 +857,8 @@ SDL_Surface* rotateSurface90Degrees(SDL_Surface* src, int numClockwiseTurns)
 	src_ipr = src->pitch / bpp;
 	dst_ipr = dst->pitch / bpp;
 
-	switch(numClockwiseTurns) {
-	case 0: /* Make a copy of the surface */
+	switch (numClockwiseTurns) {
+		case 0: /* Make a copy of the surface */
 		{
 			/* Unfortunately SDL_BlitSurface cannot be used to make a copy of the surface
 			since it does not preserve alpha. */
@@ -859,66 +866,59 @@ SDL_Surface* rotateSurface90Degrees(SDL_Surface* src, int numClockwiseTurns)
 			if (src->pitch == dst->pitch) {
 				/* If the pitch is the same for both surfaces, the memory can be copied all at once. */
 				memcpy(dst->pixels, src->pixels, (src->h * src->pitch));
-			}
-			else
-			{
+			} else {
 				/* If the pitch differs, copy each row separately */
-				srcBuf = (Uint32*)(src->pixels); 
-				dstBuf = (Uint32*)(dst->pixels);
+				srcBuf = (Uint32 *)(src->pixels);
+				dstBuf = (Uint32 *)(dst->pixels);
 				for (row = 0; row < src->h; row++) {
 					memcpy(dstBuf, srcBuf, dst->w * bpp);
 					srcBuf += src_ipr;
 					dstBuf += dst_ipr;
 				} /* end for(col) */
 			} /* end for(row) */
-		}
-		break;
+		} break;
 
-		/* rotate clockwise */
-	case 1: /* rotated 90 degrees clockwise */
+			/* rotate clockwise */
+		case 1: /* rotated 90 degrees clockwise */
 		{
 			for (row = 0; row < src->h; ++row) {
-				srcBuf = (Uint32*)(src->pixels) + (row * src_ipr);
-				dstBuf = (Uint32*)(dst->pixels) + (dst->w - row - 1);
+				srcBuf = (Uint32 *)(src->pixels) + (row * src_ipr);
+				dstBuf = (Uint32 *)(dst->pixels) + (dst->w - row - 1);
 				for (col = 0; col < src->w; ++col) {
 					*dstBuf = *srcBuf;
 					++srcBuf;
 					dstBuf += dst_ipr;
-				} 
+				}
 				/* end for(col) */
-			} 
+			}
 			/* end for(row) */
-		}
-		break;
+		} break;
 
-	case 2: /* rotated 180 degrees clockwise */
+		case 2: /* rotated 180 degrees clockwise */
 		{
 			for (row = 0; row < src->h; ++row) {
-				srcBuf = (Uint32*)(src->pixels) + (row * src_ipr);
-				dstBuf = (Uint32*)(dst->pixels) + ((dst->h - row - 1) * dst_ipr) + (dst->w - 1);
+				srcBuf = (Uint32 *)(src->pixels) + (row * src_ipr);
+				dstBuf = (Uint32 *)(dst->pixels) + ((dst->h - row - 1) * dst_ipr) + (dst->w - 1);
 				for (col = 0; col < src->w; ++col) {
 					*dstBuf = *srcBuf;
 					++srcBuf;
 					--dstBuf;
-				} 
-			} 
-		}
-		break;
+				}
+			}
+		} break;
 
-	case 3:
-		{
+		case 3: {
 			for (row = 0; row < src->h; ++row) {
-				srcBuf = (Uint32*)(src->pixels) + (row * src_ipr);
-				dstBuf = (Uint32*)(dst->pixels) + row + ((dst->h - 1) * dst_ipr);
+				srcBuf = (Uint32 *)(src->pixels) + (row * src_ipr);
+				dstBuf = (Uint32 *)(dst->pixels) + row + ((dst->h - 1) * dst_ipr);
 				for (col = 0; col < src->w; ++col) {
 					*dstBuf = *srcBuf;
 					++srcBuf;
 					dstBuf -= dst_ipr;
-				} 
-			} 
-		}
-		break;
-	} 
+				}
+			}
+		} break;
+	}
 	/* end switch */
 
 	if (SDL_MUSTLOCK(src)) {
@@ -946,8 +946,8 @@ SDL_Surface* rotateSurface90Degrees(SDL_Surface* src, int numClockwiseTurns)
 \param sanglezoom The cosine of the angle adjusted by the zoom factor.
 
 */
-void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double zoomx, double zoomy, 
-	int *dstwidth, int *dstheight, 
+void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double zoomx, double zoomy,
+	int *dstwidth, int *dstheight,
 	double *canglezoom, double *sanglezoom)
 {
 	double x, y, cx, cy, sx, sy;
@@ -970,9 +970,11 @@ void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double zoomx,
 	sy = *sanglezoom * y;
 
 	dstwidthhalf = MAX((int)
-		ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))), 1);
+						   ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))),
+		1);
 	dstheighthalf = MAX((int)
-		ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))), 1);
+							ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))),
+		1);
 	*dstwidth = 2 * dstwidthhalf;
 	*dstheight = 2 * dstheighthalf;
 }
@@ -1027,7 +1029,7 @@ or 32bit RGBA/ABGR it will be converted into a 32bit RGBA format on the fly.
 
 \return The new rotozoomed surface.
 */
-SDL_Surface *rotozoomSurface(SDL_Surface * src, double angle, double zoom, int smooth)
+SDL_Surface *rotozoomSurface(SDL_Surface *src, double angle, double zoom, int smooth)
 {
 	return rotozoomSurfaceXY(src, angle, zoom, zoom, smooth);
 }
@@ -1048,7 +1050,7 @@ or 32bit RGBA/ABGR it will be converted into a 32bit RGBA format on the fly.
 
 \return The new rotozoomed surface.
 */
-SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, double zoomy, int smooth)
+SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, double zoomy, int smooth)
 {
 	SDL_Surface *rz_src;
 	SDL_Surface *rz_dst;
@@ -1057,8 +1059,8 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 	int dstwidthhalf, dstwidth, dstheighthalf, dstheight;
 	int is32bit;
 	int i, src_converted;
-	int flipx,flipy;
-	Uint8 r,g,b;
+	int flipx, flipy;
+	Uint8 r, g, b;
 	Uint32 colorkey = 0;
 	int colorKeyAvailable = 0;
 
@@ -1068,8 +1070,7 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 	if (src == NULL)
 		return (NULL);
 
-	if (src->flags & SDL_SRCCOLORKEY)
-	{
+	if (src->flags & SDL_SRCCOLORKEY) {
 		colorkey = _colorkey(src);
 		SDL_GetRGB(colorkey, src->format, &r, &g, &b);
 		colorKeyAvailable = 1;
@@ -1089,19 +1090,19 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 		* New source surface is 32bit with a defined RGBA ordering 
 		*/
 		rz_src =
-			SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 32, 
+			SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 32,
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
-			0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000
+				0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000
 #else
-			0xff000000,  0x00ff0000, 0x0000ff00, 0x000000ff
+				0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff
 #endif
 			);
-		if(colorKeyAvailable)
+		if (colorKeyAvailable)
 			SDL_SetColorKey(src, 0, 0);
 
 		SDL_BlitSurface(src, NULL, rz_src, NULL);
 
-		if(colorKeyAvailable)
+		if (colorKeyAvailable)
 			SDL_SetColorKey(src, SDL_SRCCOLORKEY, colorkey);
 		src_converted = 1;
 		is32bit = 1;
@@ -1110,10 +1111,10 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 	/*
 	* Sanity check zoom factor 
 	*/
-	flipx = (zoomx<0.0);
-	if (flipx) zoomx=-zoomx;
-	flipy = (zoomy<0.0);
-	if (flipy) zoomy=-zoomy;
+	flipx = (zoomx < 0.0);
+	if (flipx) zoomx = -zoomx;
+	flipy = (zoomy < 0.0);
+	if (flipy) zoomy = -zoomy;
 	if (zoomx < VALUE_LIMIT) zoomx = VALUE_LIMIT;
 	if (zoomy < VALUE_LIMIT) zoomy = VALUE_LIMIT;
 	zoominv = 65536.0 / (zoomx * zoomx);
@@ -1155,8 +1156,8 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 			*/
 			rz_dst =
 				SDL_CreateRGBSurface(SDL_SWSURFACE, dstwidth, dstheight + GUARD_ROWS, 32,
-				rz_src->format->Rmask, rz_src->format->Gmask,
-				rz_src->format->Bmask, rz_src->format->Amask);
+					rz_src->format->Rmask, rz_src->format->Gmask,
+					rz_src->format->Bmask, rz_src->format->Amask);
 		} else {
 			/*
 			* Target surface is 8bit 
@@ -1171,10 +1172,10 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 		/* Adjust for guard rows */
 		rz_dst->h = dstheight;
 
-		if (colorKeyAvailable == 1){
+		if (colorKeyAvailable == 1) {
 			colorkey = SDL_MapRGB(rz_dst->format, r, g, b);
 
-			SDL_FillRect(rz_dst, NULL, colorkey );
+			SDL_FillRect(rz_dst, NULL, colorkey);
 		}
 
 		/*
@@ -1192,7 +1193,7 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 			* Call the 32bit transformation routine to do the rotation (using alpha) 
 			*/
 			_transformSurfaceRGBA(rz_src, rz_dst, dstwidthhalf, dstheighthalf,
-				(int) (sanglezoominv), (int) (canglezoominv), 
+				(int)(sanglezoominv), (int)(canglezoominv),
 				flipx, flipy,
 				smooth);
 			/*
@@ -1212,7 +1213,7 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 			* Call the 8bit transformation routine to do the rotation 
 			*/
 			transformSurfaceY(rz_src, rz_dst, dstwidthhalf, dstheighthalf,
-				(int) (sanglezoominv), (int) (canglezoominv),
+				(int)(sanglezoominv), (int)(canglezoominv),
 				flipx, flipy);
 			if (colorKeyAvailable) {
 				SDL_SetColorKey(rz_dst, SDL_SRCCOLORKEY | SDL_RLEACCEL, _colorkey(rz_src));
@@ -1249,8 +1250,8 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 			*/
 			rz_dst =
 				SDL_CreateRGBSurface(SDL_SWSURFACE, dstwidth, dstheight + GUARD_ROWS, 32,
-				rz_src->format->Rmask, rz_src->format->Gmask,
-				rz_src->format->Bmask, rz_src->format->Amask);
+					rz_src->format->Rmask, rz_src->format->Gmask,
+					rz_src->format->Bmask, rz_src->format->Amask);
 		} else {
 			/*
 			* Target surface is 8bit 
@@ -1265,10 +1266,10 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface * src, double angle, double zoomx, do
 		/* Adjust for guard rows */
 		rz_dst->h = dstheight;
 
-		if (colorKeyAvailable == 1){
+		if (colorKeyAvailable == 1) {
 			colorkey = SDL_MapRGB(rz_dst->format, r, g, b);
 
-			SDL_FillRect(rz_dst, NULL, colorkey );
+			SDL_FillRect(rz_dst, NULL, colorkey);
 		}
 
 		/*
@@ -1351,9 +1352,9 @@ void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dst
 	* Make zoom factors positive 
 	*/
 	int flipx, flipy;
-	flipx = (zoomx<0.0);
+	flipx = (zoomx < 0.0);
 	if (flipx) zoomx = -zoomx;
-	flipy = (zoomy<0.0);
+	flipy = (zoomy < 0.0);
 	if (flipy) zoomy = -zoomy;
 
 	/*
@@ -1369,8 +1370,8 @@ void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dst
 	/*
 	* Calculate target size 
 	*/
-	*dstwidth = (int) floor(((double) width * zoomx) + 0.5);
-	*dstheight = (int) floor(((double) height * zoomy) + 0.5);
+	*dstwidth = (int)floor(((double)width * zoomx) + 0.5);
+	*dstheight = (int)floor(((double)height * zoomy) + 0.5);
 	if (*dstwidth < 1) {
 		*dstwidth = 1;
 	}
@@ -1395,7 +1396,7 @@ If zoom factors are negative, the image is flipped on the axes.
 
 \return The new, zoomed surface.
 */
-SDL_Surface *zoomSurface(SDL_Surface * src, double zoomx, double zoomy, int smooth)
+SDL_Surface *zoomSurface(SDL_Surface *src, double zoomx, double zoomy, int smooth)
 {
 	SDL_Surface *rz_src;
 	SDL_Surface *rz_dst;
@@ -1425,11 +1426,11 @@ SDL_Surface *zoomSurface(SDL_Surface * src, double zoomx, double zoomy, int smoo
 		* New source surface is 32bit with a defined RGBA ordering 
 		*/
 		rz_src =
-			SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 32, 
+			SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 32,
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
-			0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000
+				0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000
 #else
-			0xff000000,  0x00ff0000, 0x0000ff00, 0x000000ff
+				0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff
 #endif
 			);
 		if (rz_src == NULL) {
@@ -1440,9 +1441,9 @@ SDL_Surface *zoomSurface(SDL_Surface * src, double zoomx, double zoomy, int smoo
 		is32bit = 1;
 	}
 
-	flipx = (zoomx<0.0);
+	flipx = (zoomx < 0.0);
 	if (flipx) zoomx = -zoomx;
-	flipy = (zoomy<0.0);
+	flipy = (zoomy < 0.0);
 	if (flipy) zoomy = -zoomy;
 
 	/* Get size if target */
@@ -1458,8 +1459,8 @@ SDL_Surface *zoomSurface(SDL_Surface * src, double zoomx, double zoomy, int smoo
 		*/
 		rz_dst =
 			SDL_CreateRGBSurface(SDL_SWSURFACE, dstwidth, dstheight + GUARD_ROWS, 32,
-			rz_src->format->Rmask, rz_src->format->Gmask,
-			rz_src->format->Bmask, rz_src->format->Amask);
+				rz_src->format->Rmask, rz_src->format->Gmask,
+				rz_src->format->Bmask, rz_src->format->Amask);
 	} else {
 		/*
 		* Target surface is 8bit 
@@ -1474,7 +1475,7 @@ SDL_Surface *zoomSurface(SDL_Surface * src, double zoomx, double zoomy, int smoo
 		*/
 		if (src_converted) {
 			SDL_FreeSurface(rz_src);
-		}		
+		}
 		return NULL;
 	}
 
@@ -1550,7 +1551,7 @@ The input surface is not modified. The output surface is newly allocated.
 
 \return The new, shrunken surface.
 */
-/*@null@*/ 
+/*@null@*/
 SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 {
 	int result;
@@ -1582,14 +1583,14 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 		/*
 		* New source surface is 32bit with a defined RGBA ordering 
 		*/
-		rz_src = SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 32, 
+		rz_src = SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 32,
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
 			0x000000ff, 0x0000ff00, 0x00ff0000, 0xff000000
 #else
-			0xff000000,  0x00ff0000, 0x0000ff00, 0x000000ff
+			0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff
 #endif
-			);
-		if (rz_src==NULL) {
+		);
+		if (rz_src == NULL) {
 			haveError = 1;
 			goto exitShrinkSurface;
 		}
@@ -1610,23 +1611,23 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 	}
 
 	/* Get size for target */
-	dstwidth=rz_src->w/factorx;
-	while (dstwidth*factorx>rz_src->w) { dstwidth--; }
-	dstheight=rz_src->h/factory;
-	while (dstheight*factory>rz_src->h) { dstheight--; }
+	dstwidth = rz_src->w / factorx;
+	while (dstwidth * factorx > rz_src->w) { dstwidth--; }
+	dstheight = rz_src->h / factory;
+	while (dstheight * factory > rz_src->h) { dstheight--; }
 
 	/*
 	* Alloc space to completely contain the shrunken surface
 	* (with added guard rows)
 	*/
-	if (is32bit==1) {
+	if (is32bit == 1) {
 		/*
 		* Target surface is 32bit with source RGBA/ABGR ordering 
 		*/
 		rz_dst =
 			SDL_CreateRGBSurface(SDL_SWSURFACE, dstwidth, dstheight + GUARD_ROWS, 32,
-			rz_src->format->Rmask, rz_src->format->Gmask,
-			rz_src->format->Bmask, rz_src->format->Amask);
+				rz_src->format->Rmask, rz_src->format->Gmask,
+				rz_src->format->Bmask, rz_src->format->Amask);
 	} else {
 		/*
 		* Target surface is 8bit 
@@ -1646,12 +1647,12 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 	/*
 	* Check which kind of surface we have 
 	*/
-	if (is32bit==1) {
+	if (is32bit == 1) {
 		/*
 		* Call the 32bit transformation routine to do the shrinking (using alpha) 
 		*/
-		result = _shrinkSurfaceRGBA(rz_src, rz_dst, factorx, factory);		
-		if ((result!=0) || (rz_dst==NULL)) {
+		result = _shrinkSurfaceRGBA(rz_src, rz_dst, factorx, factory);
+		if ((result != 0) || (rz_dst == NULL)) {
 			haveError = 1;
 			goto exitShrinkSurface;
 		}
@@ -1660,7 +1661,7 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 		* Turn on source-alpha support 
 		*/
 		result = SDL_SetAlpha(rz_dst, SDL_SRCALPHA, 255);
-		if (result!=0) {
+		if (result != 0) {
 			haveError = 1;
 			goto exitShrinkSurface;
 		}
@@ -1676,7 +1677,7 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 		* Call the 8bit transformation routine to do the shrinking 
 		*/
 		result = _shrinkSurfaceY(rz_src, rz_dst, factorx, factory);
-		if (result!=0) {
+		if (result != 0) {
 			haveError = 1;
 			goto exitShrinkSurface;
 		}
@@ -1685,14 +1686,14 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 		* Set colorkey on target
 		*/
 		result = SDL_SetColorKey(rz_dst, SDL_SRCCOLORKEY | SDL_RLEACCEL, _colorkey(rz_src));
-		if (result!=0) {
+		if (result != 0) {
 			haveError = 1;
 			goto exitShrinkSurface;
-		}		
+		}
 	}
 
 exitShrinkSurface:
-	if (rz_src!=NULL) {
+	if (rz_src != NULL) {
 		/*
 		* Unlock source surface 
 		*/
@@ -1703,18 +1704,18 @@ exitShrinkSurface:
 		/*
 		* Cleanup temp surface 
 		*/
-		if (src_converted==1) {
+		if (src_converted == 1) {
 			SDL_FreeSurface(rz_src);
 		}
 	}
 
 	/* Check error state; maybe need to cleanup destination */
-	if (haveError==1) {
-		if (rz_dst!=NULL) {
+	if (haveError == 1) {
+		if (rz_dst != NULL) {
 			SDL_FreeSurface(rz_dst);
 		}
-		rz_dst=NULL;
-	} 
+		rz_dst = NULL;
+	}
 
 	/*
 	* Return destination surface 
