@@ -15,6 +15,7 @@ Windows (MSVC + Ninja) and Linux.
 - [Windows](#windows)
 - [Linux](#linux)
 - [VS Code](#vs-code)
+- [Tests](#tests)
 - [Build options](#build-options)
 - [Using an installed SDL_gfx](#using-an-installed-sdl_gfx)
 
@@ -108,6 +109,46 @@ Recommended extensions are listed in `.vscode/extensions.json` (CMake Tools, C/C
 - *Build*, *Test* (CTest) and *Debug* are available from the status bar / CMake side bar.
 - `.vscode/launch.json` debugs the selected launch target with the working directory set to the
   executable folder, where the sample images and fonts are copied.
+
+## Tests
+
+`ctest --preset <preset>` runs the automated tests (the presets skip the `timing` label):
+
+| CTest name | Labels | Content |
+|---|---|---|
+| `Primitives` | golden, unit | Golden-image test per primitive family (edge cases: reversed/degenerate coordinates, clipping at the canvas border, alpha blending, text with the built-in and `Fonts/*.fnt` fonts in all rotations) on 32-bit surfaces, a subset of the scenes on 8/16/24-bit surfaces, `...Color` vs `...RGBA` equivalence, parameter validation, `SDL_SetClipRect` clipping on all depths |
+| `Rotozoom` | golden, unit | Size calculations, exact zoom/flip/90° rotation/shrink mappings, 8-bit palette and 24/32-bit handling, golden image |
+| `ImageFilter` | unit | Every byte filter against its documented formula (lengths 0..67, unaligned buffers, canary bytes) on the C path, characterization checksums, convolution/Sobel parameter validation |
+| `Framerate` | unit | Parameter validation and frame counting |
+| `FramerateTiming` | timing | Delay accuracy (machine dependent; run with `ctest --test-dir build/<preset> -L timing`) |
+| `BlitFunc` | unit | `SDL_gfxBlitRGBA` blend formula, clipping and return values; `SDL_gfxSetAlpha` / `SDL_gfxMultiplyAlpha` |
+| `package.find_package` | package | Installs into a scratch prefix and builds/runs a `find_package(SDL_gfx)` consumer |
+
+SDL 1.2 has no `SDL_test` library, so the suites use a small harness in `test/gfxtest.h`/`gfxtest.c`
+(suites and test cases, assertions logged with file:line, a seeded xorshift32 PRNG, CRC-32, exact
+surface comparison). Everything is built into one executable, `gfxtests`:
+
+```
+gfxtests [--filter <suite|test>] [--golden-dir <dir>] [--data-dir <dir>] [--font-dir <dir>]
+         [--output-dir <dir>] [--generate] [--run-disabled] [--help]
+```
+
+`--help` lists all suites and test cases. Drawing is headless on software `SDL_Surface`s (64x64,
+cleared to opaque black); the result is compared with `test/golden/sdl1/*.bmp` without tolerance.
+32-bit (XRGB8888), 16-bit (RGB565) and 24-bit canvases are stored as 24-bit BMPs, 8-bit canvases
+(3-3-2 palette) as 8-bit BMPs. On a mismatch the actual image is written to
+`build/<preset>/test/failed/`.
+
+Golden images capture the behavior of the code when they were generated. After an intentional change,
+regenerate them and review the image diff before committing (reference the finding in the commit):
+
+```powershell
+cmake --build --preset win-debug --target gfxtests_generate_golden
+```
+
+Test cases that document a known bug are present but disabled (listed as skipped) with the finding ID
+in their description; they are enabled together with the fix. `gfxtests --run-disabled --filter <test>`
+runs a disabled test case to reproduce the finding.
 
 ## Code style and static analysis
 
