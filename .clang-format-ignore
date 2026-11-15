@@ -1,0 +1,5 @@
+# Files excluded from clang-format (also honored by scripts/format.*):
+# generated font bitmap table
+SDL_gfxPrimitives_font.h
+# legacy MMX inline assembly; formatted when the assembly is replaced by portable C
+SDL_imageFilter.c
