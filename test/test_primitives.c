@@ -792,6 +792,58 @@ static int api_thick_point(void *arg)
 	return TEST_COMPLETED;
 }
 
+/* Largest deviation (in pixels) of the drawn edge of an ellipse with center (cx, cy) and radii (rx, ry) from the exact
+   curve. horizontal: the right edge (brightest pixel of each row), else the bottom edge (brightest pixel of each column). */
+static int ellipse_edge_error(SDL_Surface *s, int cx, int cy, int rx, int ry, int horizontal)
+{
+	int i, j, worst = 0;
+	for (i = 0; i < 64; i++) {
+		int best = -1;
+		Uint32 bestv = 0;
+		double d, expected;
+		for (j = 0; j < 64; j++) {
+			Uint32 v = GfxTest_GetRGB(s, horizontal ? j : i, horizontal ? i : j) & 0xFF;
+			if (v >= bestv && v > 0) {
+				bestv = v;
+				best = j;
+			}
+		}
+		d = horizontal ? (double)(i - cy) / ry : (double)(i - cx) / rx;
+		expected = horizontal ? cx + rx * sqrt(1.0 - d * d) : cy + ry * sqrt(1.0 - d * d);
+		worst = SDL_max(worst, best < 0 ? 64 : (int)fabs(best - expected));
+	}
+	return worst;
+}
+
+/* Ellipses with large radii keep their shape (PRIM-019: the 32-bit error terms of the anti-aliased ellipse overflowed). */
+static int api_ellipse_large(void *arg)
+{
+	SDL_Surface *s = GfxTest_CreateCanvas(64, 64, 32);
+	int k, err;
+	(void)arg;
+	if (s == NULL) {
+		return TEST_ABORTED;
+	}
+	for (k = 0; k < 6; k++) {
+		const int horizontal = k & 1;
+		/* The visible edge passes through the canvas center: right end (horizontal) or bottom end of the ellipse */
+		const int rx = 3000, ry = 1800, cx = horizontal ? 32 - rx : 32, cy = horizontal ? 32 : 32 - ry;
+		GfxTest_ClearCanvas(s, 0, 0, 0);
+		if (k < 2) {
+			ellipseRGBA(s, (Sint16)cx, (Sint16)cy, (Sint16)rx, (Sint16)ry, WHITE, 255);
+		} else if (k < 4) {
+			aaellipseRGBA(s, (Sint16)cx, (Sint16)cy, (Sint16)rx, (Sint16)ry, WHITE, 255);
+		} else {
+			filledEllipseRGBA(s, (Sint16)cx, (Sint16)cy, (Sint16)rx, (Sint16)ry, WHITE, 255);
+		}
+		err = ellipse_edge_error(s, cx, cy, rx, ry, horizontal);
+		GfxTest_AssertCheck(err <= 1, "%s, %s edge: largest deviation %d pixels", k < 2 ? "ellipse" : (k < 4 ? "aaellipse" : "filledEllipse"),
+			horizontal ? "right" : "bottom", err);
+	}
+	SDL_FreeSurface(s);
+	return TEST_COMPLETED;
+}
+
 /* PRIM-005: arcColor with end - start = 360 must draw the full circle;
    the angles were reduced modulo 360 to start == end and nothing was drawn. */
 static int api_arc_full_circle(void *arg)
@@ -1301,6 +1353,7 @@ static const GfxTestCase api_invalid_ref = {api_invalid_parameters, "api_invalid
 static const GfxTestCase api_null_ref = {api_null_surface, "api_null_surface", "NULL surface returns -1", TEST_ENABLED};
 static const GfxTestCase api_null_crash_ref = {api_null_surface_crash, "api_null_surface_crash", "NULL surface returns -1 for all primitives (PRIM-008)", TEST_ENABLED};
 static const GfxTestCase api_null_arrays_ref = {api_null_arrays, "api_null_arrays", "NULL vertex arrays/texture/string return -1 (PRIM-009)", TEST_ENABLED};
+static const GfxTestCase api_ellipse_large_ref = {api_ellipse_large, "api_ellipse_large", "Ellipses with large radii (PRIM-019)", TEST_ENABLED};
 static const GfxTestCase api_thick_point_ref = {api_thick_point, "api_thick_point", "Zero-length thick line is a centered w x w square (PRIM-010)", TEST_ENABLED};
 static const GfxTestCase api_arc_full_ref = {api_arc_full_circle, "api_arc_full_circle", "arc 0..360 draws a full circle (PRIM-005)", TEST_ENABLED};
 static const GfxTestCase api_thick_blend_ref = {api_thick_line_blend_once, "api_thick_line_blend_once", "Semi-transparent thick line blends each pixel once (PRIM-011)", TEST_ENABLED};
@@ -1323,6 +1376,6 @@ static const GfxTestCase *primitivesTests[] = {
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
 	&golden_text_font_ref, &golden_blend_overlap_ref, &golden_8bpp_ref, &golden_16bpp_ref, &golden_24bpp_ref,
 	&api_color_ref, &api_invalid_ref, &api_null_ref, &api_null_crash_ref, &api_null_arrays_ref, &api_clip_ref,
-	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, &api_blend_once_ref, &api_blend_outlines_ref, &api_font_large_ref, NULL};
+	&api_thick_point_ref, &api_ellipse_large_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, &api_blend_once_ref, &api_blend_outlines_ref, &api_font_large_ref, NULL};
 
 const GfxTestSuite primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

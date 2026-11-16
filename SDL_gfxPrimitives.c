@@ -48,6 +48,25 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 #undef EXPERIMENTAL_ALPHA_PIXEL_ROUTINE
 #define ALPHA_PIXEL_ADDITIVE_BLEND /*!< Blend the alpha channel additively in _putPixelAlpha. */
 
+/*!
+\brief Internal function to convert a coordinate to Sint16, clamped to the Sint16 range.
+
+Converting a floating point value outside the range of the target type is undefined behavior (PRIM-020).
+*/
+static Sint16 _gfxClampSint16(double v)
+{
+	if (!(v == v)) {
+		return 0;
+	}
+	if (v <= -32768.0) {
+		return -32768;
+	}
+	if (v >= 32767.0) {
+		return 32767;
+	}
+	return (Sint16)v;
+}
+
 /* ---- Structures */
 
 /*!
@@ -2738,7 +2757,8 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 		/*
 		* Not-so-portable version: erradj = ((Uint64)dx << 32) / (Uint64)dy; 
 		*/
-		erradj = ((dx << 16) / dy) << 16;
+		/* Unsigned: signed shifts overflow for spans of 32768 pixels or more (PRIM-018) */
+		erradj = (((Uint32)dx << 16) / (Uint32)dy) << 16;
 
 		/*
 		* draw all pixels other than the first and last 
@@ -2776,7 +2796,7 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 		/*
 		* Not-so-portable version: erradj = ((Uint64)dy << 32) / (Uint64)dx; 
 		*/
-		erradj = ((dy << 16) / dx) << 16;
+		erradj = (((Uint32)dy << 16) / (Uint32)dx) << 16;
 
 		/*
 		* draw all pixels other than the first and last 
@@ -4103,7 +4123,8 @@ int aaellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, U
 	Sint16 left, right, top, bottom;
 	Sint16 x1, y1, x2, y2;
 	int i;
-	int a2, b2, ds, dt, dxt, t, s, d;
+	int dxt;
+	Sint64 a2, b2, ds, dt, t, s, d; /* 64-bit: s = -2 * rx^2 * ry overflows 32 bits (PRIM-019) */
 	Sint16 xp, yp, xs, ys, dyt, od, xx, yy, xc2, yc2;
 	float cp;
 	double sab;
@@ -4170,8 +4191,8 @@ int aaellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, U
 	}
 
 	/* Variable setup */
-	a2 = rx * rx;
-	b2 = ry * ry;
+	a2 = (Sint64)rx * rx;
+	b2 = (Sint64)ry * ry;
 
 	ds = 2 * a2;
 	dt = 2 * b2;
@@ -4232,7 +4253,7 @@ int aaellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, U
 
 		/* Calculate alpha */
 		if (s != 0) {
-			cp = (float)abs(d) / (float)abs(s);
+			cp = (float)(d < 0 ? -d : d) / (float)(s < 0 ? -s : s);
 			if (cp > 1.0) {
 				cp = 1.0;
 			}
@@ -4291,7 +4312,7 @@ int aaellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, U
 
 		/* Calculate alpha */
 		if (t != 0) {
-			cp = (float)abs(d) / (float)abs(t);
+			cp = (float)(d < 0 ? -d : d) / (float)(t < 0 ? -t : t);
 			if (cp > 1.0) {
 				cp = 1.0;
 			}
@@ -6323,8 +6344,8 @@ int bezierColor(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, int
 	y1 = (Sint16)lrint(_evaluateBezier(y, n + 1, t));
 	for (i = 0; i <= (n * s); i++) {
 		t += stepsize;
-		x2 = (Sint16)_evaluateBezier(x, n, t);
-		y2 = (Sint16)_evaluateBezier(y, n, t);
+		x2 = _gfxClampSint16(_evaluateBezier(x, n, t));
+		y2 = _gfxClampSint16(_evaluateBezier(y, n, t));
 		result |= lineColor(dst, x1, y1, x2, y2, color);
 		x1 = x2;
 		y1 = y2;
