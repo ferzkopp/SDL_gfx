@@ -69,10 +69,10 @@ typedef struct {
 
 /* ----- Defines for pixel clipping tests */
 
-#define clip_xmin(surface) surface->clip_rect.x
-#define clip_xmax(surface) surface->clip_rect.x + surface->clip_rect.w - 1
-#define clip_ymin(surface) surface->clip_rect.y
-#define clip_ymax(surface) surface->clip_rect.y + surface->clip_rect.h - 1
+#define clip_xmin(surface) ((surface)->clip_rect.x)
+#define clip_xmax(surface) ((surface)->clip_rect.x + (surface)->clip_rect.w - 1)
+#define clip_ymin(surface) ((surface)->clip_rect.y)
+#define clip_ymax(surface) ((surface)->clip_rect.y + (surface)->clip_rect.h - 1)
 
 /*!
 \brief Internal pixel drawing - fast, no blending, no locking, clipping.
@@ -107,18 +107,20 @@ int fastPixelColorNolock(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color)
 				*(Uint16 *)p = color;
 				break;
 			case 3:
-				if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-					p[0] = (color >> 16) & 0xff;
-					p[1] = (color >> 8) & 0xff;
-					p[2] = color & 0xff;
-				} else {
-					p[0] = color & 0xff;
-					p[1] = (color >> 8) & 0xff;
-					p[2] = (color >> 16) & 0xff;
-				}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+				p[0] = (color >> 16) & 0xff;
+				p[1] = (color >> 8) & 0xff;
+				p[2] = color & 0xff;
+#else
+				p[0] = color & 0xff;
+				p[1] = (color >> 8) & 0xff;
+				p[2] = (color >> 16) & 0xff;
+#endif
 				break;
 			case 4:
 				*(Uint32 *)p = color;
+				break;
+			default:
 				break;
 		} /* switch */
 	}
@@ -157,18 +159,20 @@ int fastPixelColorNolockNoclip(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 colo
 			*(Uint16 *)p = color;
 			break;
 		case 3:
-			if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-				p[0] = (color >> 16) & 0xff;
-				p[1] = (color >> 8) & 0xff;
-				p[2] = color & 0xff;
-			} else {
-				p[0] = color & 0xff;
-				p[1] = (color >> 8) & 0xff;
-				p[2] = (color >> 16) & 0xff;
-			}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+			p[0] = (color >> 16) & 0xff;
+			p[1] = (color >> 8) & 0xff;
+			p[2] = color & 0xff;
+#else
+			p[0] = color & 0xff;
+			p[1] = (color >> 8) & 0xff;
+			p[2] = (color >> 16) & 0xff;
+#endif
 			break;
 		case 4:
 			*(Uint32 *)p = color;
+			break;
+		default:
 			break;
 	} /* switch */
 
@@ -476,6 +480,8 @@ int _putPixelAlpha(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color, Uint8 alp
 				}
 			} break;
 #endif
+			default:
+				break;
 		}
 	}
 
@@ -819,6 +825,8 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 			}
 		} break;
 #endif
+		default:
+			break;
 	}
 
 	return (0);
@@ -1120,15 +1128,15 @@ int hlineColorStore(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 col
 		case 3:
 			pixellast = pixel + dx + dx + dx;
 			for (; pixel <= pixellast; pixel += pixx) {
-				if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-					pixel[0] = (color >> 16) & 0xff;
-					pixel[1] = (color >> 8) & 0xff;
-					pixel[2] = color & 0xff;
-				} else {
-					pixel[0] = color & 0xff;
-					pixel[1] = (color >> 8) & 0xff;
-					pixel[2] = (color >> 16) & 0xff;
-				}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+				pixel[0] = (color >> 16) & 0xff;
+				pixel[1] = (color >> 8) & 0xff;
+				pixel[2] = color & 0xff;
+#else
+				pixel[0] = color & 0xff;
+				pixel[1] = (color >> 8) & 0xff;
+				pixel[2] = (color >> 16) & 0xff;
+#endif
 			}
 			break;
 		default: /* case 4 */
@@ -1271,11 +1279,11 @@ int hlineColor(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 		/*
 		* Lock the surface 
@@ -1308,15 +1316,15 @@ int hlineColor(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 				break;
 			case 3:
 				pixellast = pixel + dx + dx + dx;
-				if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-					color3[0] = (color >> 16) & 0xff;
-					color3[1] = (color >> 8) & 0xff;
-					color3[2] = color & 0xff;
-				} else {
-					color3[0] = color & 0xff;
-					color3[1] = (color >> 8) & 0xff;
-					color3[2] = (color >> 16) & 0xff;
-				}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+				color3[0] = (color >> 16) & 0xff;
+				color3[1] = (color >> 8) & 0xff;
+				color3[2] = color & 0xff;
+#else
+				color3[0] = color & 0xff;
+				color3[1] = (color >> 8) & 0xff;
+				color3[2] = (color >> 16) & 0xff;
+#endif
 				for (; pixel <= pixellast; pixel += pixx) {
 					memcpy(pixel, color3, 3);
 				}
@@ -1466,11 +1474,11 @@ int vlineColor(SDL_Surface *dst, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 		/*
 		* Lock the surface 
@@ -1506,15 +1514,15 @@ int vlineColor(SDL_Surface *dst, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
 				break;
 			case 3:
 				for (; pixel <= pixellast; pixel += pixy) {
-					if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-						pixel[0] = (color >> 16) & 0xff;
-						pixel[1] = (color >> 8) & 0xff;
-						pixel[2] = color & 0xff;
-					} else {
-						pixel[0] = color & 0xff;
-						pixel[1] = (color >> 8) & 0xff;
-						pixel[2] = (color >> 16) & 0xff;
-					}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+					pixel[0] = (color >> 16) & 0xff;
+					pixel[1] = (color >> 8) & 0xff;
+					pixel[2] = color & 0xff;
+#else
+					pixel[0] = color & 0xff;
+					pixel[1] = (color >> 8) & 0xff;
+					pixel[2] = (color >> 16) & 0xff;
+#endif
 				}
 				break;
 			default: /* case 4 */
@@ -1978,9 +1986,9 @@ int roundedBoxRGBA(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2,
 #define CLIP_RIGHT_EDGE   0x2
 #define CLIP_BOTTOM_EDGE  0x4
 #define CLIP_TOP_EDGE     0x8
-#define CLIP_INSIDE(a)    (!a)
-#define CLIP_REJECT(a, b) (a & b)
-#define CLIP_ACCEPT(a, b) (!(a | b))
+#define CLIP_INSIDE(a)    (!(a))
+#define CLIP_REJECT(a, b) ((a) & (b))
+#define CLIP_ACCEPT(a, b) (!((a) | (b)))
 
 /*!
 \brief Internal clip-encoding routine.
@@ -2052,9 +2060,7 @@ static int _clipLine(SDL_Surface *dst, Sint16 *x1, Sint16 *y1, Sint16 *x2, Sint1
 				swaptmp = *y2;
 				*y2 = *y1;
 				*y1 = swaptmp;
-				swaptmp = code2;
-				code2 = code1;
-				code1 = swaptmp;
+				code1 = code2;
 			}
 			if (*x2 != *x1) {
 				m = (float)(*y2 - *y1) / (float)(*x2 - *x1);
@@ -2163,9 +2169,7 @@ int boxColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint3
 	} else if (x1 > right) {
 		x1 = right;
 	}
-	if (x2 < left) {
-		x2 = left;
-	} else if (x2 > right) {
+	if (x2 > right) {
 		x2 = right;
 	}
 	if (y1 < top) {
@@ -2173,9 +2177,7 @@ int boxColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint3
 	} else if (y1 > bottom) {
 		y1 = bottom;
 	}
-	if (y2 < top) {
-		y2 = top;
-	} else if (y2 > bottom) {
+	if (y2 > bottom) {
 		y2 = bottom;
 	}
 
@@ -2212,11 +2214,11 @@ int boxColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint3
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 		/*
 		* Lock the surface 
@@ -2260,15 +2262,15 @@ int boxColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint3
 				pixy -= (pixx * dx);
 				for (; pixel <= pixellast; pixel += pixy) {
 					for (x = 0; x < dx; x++) {
-						if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-							pixel[0] = (color >> 16) & 0xff;
-							pixel[1] = (color >> 8) & 0xff;
-							pixel[2] = color & 0xff;
-						} else {
-							pixel[0] = color & 0xff;
-							pixel[1] = (color >> 8) & 0xff;
-							pixel[2] = (color >> 16) & 0xff;
-						}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+						pixel[0] = (color >> 16) & 0xff;
+						pixel[1] = (color >> 8) & 0xff;
+						pixel[2] = color & 0xff;
+#else
+						pixel[0] = color & 0xff;
+						pixel[1] = (color >> 8) & 0xff;
+						pixel[2] = (color >> 16) & 0xff;
+#endif
 						pixel += pixx;
 					}
 				}
@@ -2415,11 +2417,11 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 		/*
 		* More variable setup 
@@ -2468,15 +2470,15 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 				break;
 			case 3:
 				for (; x < dx; x++, pixel += pixx) {
-					if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-						pixel[0] = (color >> 16) & 0xff;
-						pixel[1] = (color >> 8) & 0xff;
-						pixel[2] = color & 0xff;
-					} else {
-						pixel[0] = color & 0xff;
-						pixel[1] = (color >> 8) & 0xff;
-						pixel[2] = (color >> 16) & 0xff;
-					}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+					pixel[0] = (color >> 16) & 0xff;
+					pixel[1] = (color >> 8) & 0xff;
+					pixel[2] = color & 0xff;
+#else
+					pixel[0] = color & 0xff;
+					pixel[1] = (color >> 8) & 0xff;
+					pixel[2] = (color >> 16) & 0xff;
+#endif
 					y += dy;
 					if (y >= dx) {
 						y -= dx;
@@ -2595,7 +2597,7 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 	Sint32 xx0, yy0, xx1, yy1;
 	int result;
 	Uint32 intshift, erracc, erradj;
-	Uint32 erracctmp, wgt, wgtcompmask;
+	Uint32 erracctmp, wgt;
 	int dx, dy, tmp, xdir, y0p1, x0pxdir;
 
 	/*
@@ -2705,11 +2707,6 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 	* # of bits by which to shift erracc to get intensity level 
 	*/
 	intshift = 32 - AAbits;
-
-	/*
-	* Mask used to flip all bits in an intensity weighting 
-	*/
-	wgtcompmask = AAlevels - 1;
 
 	/* Lock surface */
 	if (SDL_MUSTLOCK(dst)) {
@@ -2969,11 +2966,11 @@ int circleColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 		/*
 		* Draw 
@@ -3230,10 +3227,8 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 	start %= 360;
 	end %= 360;
 	// 0 <= start & end < 360; note that sometimes start > end - if so, arc goes back through 0.
-	while (start < 0) start += 360;
-	while (end < 0) end += 360;
-	start %= 360;
-	end %= 360;
+	start = (Sint16)(((start % 360) + 360) % 360);
+	end = (Sint16)(((end % 360) + 360) % 360);
 
 	// now, we find which octants we're drawing in.
 	startoct = start / 45;
@@ -3243,7 +3238,7 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 	// stopval_start, stopval_end;
 	// what values of cx to stop at.
 	do {
-		oct = (oct + 1) % 8;
+		oct = (oct + 1) & 7; /* 0..7 (start/end are normalized to 0..359) */
 
 		if (oct == startoct) {
 			// need to compute stopval_start for this octant.  Look at picture above if this is unclear
@@ -3263,6 +3258,7 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 					break;
 				case 4:
 				case 7:
+				default:
 					temp = -sin(dstart * M_PI / 180.);
 					break;
 			}
@@ -3296,6 +3292,7 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 					break;
 				case 4:
 				case 7:
+				default:
 					temp = -sin(dend * M_PI / 180);
 					break;
 			}
@@ -3349,11 +3346,11 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 		/*
 		* Draw 
@@ -3852,11 +3849,11 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 		* Setup color 
 		*/
 		colorptr = (Uint8 *)&color;
-		if (SDL_BYTEORDER == SDL_BIG_ENDIAN) {
-			color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
-		} else {
-			color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
-		}
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+		color = SDL_MapRGBA(dst->format, colorptr[0], colorptr[1], colorptr[2], colorptr[3]);
+#else
+		color = SDL_MapRGBA(dst->format, colorptr[3], colorptr[2], colorptr[1], colorptr[0]);
+#endif
 
 
 		if (rx > ry) {
@@ -4664,13 +4661,13 @@ int _pieColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Si
 	}
 
 	/* Allocate combined vertex array */
-	vx = vy = (Sint16 *)malloc(2 * sizeof(Uint16) * numpoints);
+	vx = (Sint16 *)malloc(2 * sizeof(Sint16) * (size_t)numpoints);
 	if (vx == NULL) {
 		return (-1);
 	}
 
-	/* Update point to start of vy */
-	vy += numpoints;
+	/* Second half holds the y coordinates */
+	vy = vx + numpoints;
 
 	/* Center */
 	vx[0] = x;
@@ -4687,7 +4684,8 @@ int _pieColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Si
 		/* Calculate other vertices */
 		i = 2;
 		angle = start_angle;
-		while (angle < end_angle) {
+		/* Same steps as the counting loop above; i < numpoints is implied (SA-101) */
+		while ((angle < end_angle) && (i < numpoints)) {
 			angle += deltaAngle;
 			if (angle > end_angle) {
 				angle = end_angle;
@@ -6116,6 +6114,8 @@ int stringColor(SDL_Surface *dst, Sint16 x, Sint16 y, const char *s, Uint32 colo
 			case 3:
 				cury -= charHeightLocal;
 				break;
+			default:
+				break;
 		}
 		curchar++;
 	}
@@ -6633,8 +6633,7 @@ void _murphyWideline(SDL_gfxMurphyIterator *m, Sint16 x1, Sint16 y1, Sint16 x2, 
 {
 	float offset = (float)width / 2.f;
 
-	Sint16 temp;
-	Sint16 ptx, pty, ptxx, ptxy, ml1x = 0, ml1y = 0, ml2x = 0, ml2y = 0, ml1bx = 0, ml1by = 0, ml2bx = 0, ml2by = 0;
+	Sint16 ptx, pty, ml1x = 0, ml1y = 0, ml2x = 0, ml2y = 0, ml1bx = 0, ml1by = 0, ml2bx = 0, ml2by = 0;
 
 	int d0, d1; /* difference terms d0=perpendicular to line, d1=along line */
 
@@ -6651,12 +6650,8 @@ void _murphyWideline(SDL_gfxMurphyIterator *m, Sint16 x1, Sint16 y1, Sint16 x2, 
 	m->v = y2 - y1; /* delta y */
 
 	if (m->u < 0) { /* swap to make sure we are in quadrants 1 or 4 */
-		temp = x1;
 		x1 = x2;
-		x2 = temp;
-		temp = y1;
 		y1 = y2;
-		y2 = temp;
 		m->u *= -1;
 		m->v *= -1;
 	}
@@ -6719,8 +6714,6 @@ void _murphyWideline(SDL_gfxMurphyIterator *m, Sint16 x1, Sint16 y1, Sint16 x2, 
 		m->last2x = -32768;
 		m->last2y = -32768;
 	}
-	ptxx = ptx;
-	ptxy = pty;
 
 	for (q = 0; dd <= tk; q++) { /* outer loop, stepping perpendicular to line */
 

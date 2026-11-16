@@ -107,12 +107,12 @@ extern "C" {
 	/*!
 	\brief Unwrap RGBA values from a pixel using mask, shift and loss for surface.
 	*/
-#define GFX_RGBA_FROM_PIXEL(pixel, fmt, r, g, b, a)              \
-	{                                                            \
-		r = ((pixel & fmt->Rmask) >> fmt->Rshift) << fmt->Rloss; \
-		g = ((pixel & fmt->Gmask) >> fmt->Gshift) << fmt->Gloss; \
-		b = ((pixel & fmt->Bmask) >> fmt->Bshift) << fmt->Bloss; \
-		a = ((pixel & fmt->Amask) >> fmt->Ashift) << fmt->Aloss; \
+#define GFX_RGBA_FROM_PIXEL(pixel, fmt, r, g, b, a)                        \
+	{                                                                      \
+		(r) = (((pixel) & (fmt)->Rmask) >> (fmt)->Rshift) << (fmt)->Rloss; \
+		(g) = (((pixel) & (fmt)->Gmask) >> (fmt)->Gshift) << (fmt)->Gloss; \
+		(b) = (((pixel) & (fmt)->Bmask) >> (fmt)->Bshift) << (fmt)->Bloss; \
+		(a) = (((pixel) & (fmt)->Amask) >> (fmt)->Ashift) << (fmt)->Aloss; \
 	}
 
 	/*!
@@ -120,31 +120,31 @@ extern "C" {
 	*/
 #define GFX_DISASSEMBLE_RGBA(buf, bpp, fmt, pixel, r, g, b, a) \
 	do {                                                       \
-		pixel = *((Uint32 *)(buf));                            \
+		(pixel) = *((Uint32 *)(buf));                          \
 		GFX_RGBA_FROM_PIXEL(pixel, fmt, r, g, b, a);           \
-		pixel &= ~fmt->Amask;                                  \
+		(pixel) &= ~(fmt)->Amask;                              \
 	} while (0)
 
 	/*!
 	\brief Wrap a pixel from RGBA values using mask, shift and loss for surface.
 	*/
-#define GFX_PIXEL_FROM_RGBA(pixel, fmt, r, g, b, a)  \
-	{                                                \
-		pixel = ((r >> fmt->Rloss) << fmt->Rshift) | \
-			((g >> fmt->Gloss) << fmt->Gshift) |     \
-			((b >> fmt->Bloss) << fmt->Bshift) |     \
-			((a << fmt->Aloss) << fmt->Ashift);      \
+#define GFX_PIXEL_FROM_RGBA(pixel, fmt, r, g, b, a)          \
+	{                                                        \
+		(pixel) = (((r) >> (fmt)->Rloss) << (fmt)->Rshift) | \
+			(((g) >> (fmt)->Gloss) << (fmt)->Gshift) |       \
+			(((b) >> (fmt)->Bloss) << (fmt)->Bshift) |       \
+			(((a) << (fmt)->Aloss) << (fmt)->Ashift);        \
 	}
 
 	/*!
 	\brief Assemble pixel into buffer pointer from separate RGBA values.
 	*/
-#define GFX_ASSEMBLE_RGBA(buf, bpp, fmt, r, g, b, a) \
-	{                                                \
-		Uint32 pixel;                                \
-                                                     \
-		GFX_PIXEL_FROM_RGBA(pixel, fmt, r, g, b, a); \
-		*((Uint32 *)(buf)) = pixel;                  \
+#define GFX_ASSEMBLE_RGBA(buf, bpp, fmt, r, g, b, a)      \
+	{                                                     \
+		Uint32 gfx_pixel_;                                \
+                                                          \
+		GFX_PIXEL_FROM_RGBA(gfx_pixel_, fmt, r, g, b, a); \
+		*((Uint32 *)(buf)) = gfx_pixel_;                  \
 	}
 
 	/*!
@@ -152,22 +152,23 @@ extern "C" {
 
 	Signed arithmetic: a source channel darker than the destination must not wrap around (BLIT-001).
 	*/
-#define GFX_ALPHA_BLEND(sR, sG, sB, A, dR, dG, dB)                             \
-	do {                                                                       \
-		dR = (Uint32)((((int)(sR) - (int)(dR)) * (int)(A)) / 255 + (int)(dR)); \
-		dG = (Uint32)((((int)(sG) - (int)(dG)) * (int)(A)) / 255 + (int)(dG)); \
-		dB = (Uint32)((((int)(sB) - (int)(dB)) * (int)(A)) / 255 + (int)(dB)); \
+#define GFX_ALPHA_BLEND(sR, sG, sB, A, dR, dG, dB)                               \
+	do {                                                                         \
+		(dR) = (Uint32)((((int)(sR) - (int)(dR)) * (int)(A)) / 255 + (int)(dR)); \
+		(dG) = (Uint32)((((int)(sG) - (int)(dG)) * (int)(A)) / 255 + (int)(dG)); \
+		(dB) = (Uint32)((((int)(sB) - (int)(dB)) * (int)(A)) / 255 + (int)(dB)); \
 	} while (0)
 
 	/*!
 	\brief 4-times unrolled DUFFs loop.
 
-	This is a very useful loop for optimizing blitters.
+	This is a very useful loop for optimizing blitters. pixel_copy_increment is a statement.
 	*/
+	/* NOLINTBEGIN(bugprone-macro-parentheses) */
 #define GFX_DUFFS_LOOP4(pixel_copy_increment, width) \
 	{                                                \
-		int n = (width + 3) / 4;                     \
-		switch (width & 3) {                         \
+		int n = ((width) + 3) / 4;                   \
+		switch ((width) & 3) {                       \
 			case 0:                                  \
 				do {                                 \
 					pixel_copy_increment;            \
@@ -178,10 +179,11 @@ extern "C" {
 					case 1:                          \
 						pixel_copy_increment;        \
 				} while (--n > 0);                   \
+			default:                                 \
+				break;                               \
 		}                                            \
 	}
-
-
+	/* NOLINTEND(bugprone-macro-parentheses) */
 
 	/* Ends C function definitions when using C++ */
 #ifdef __cplusplus
