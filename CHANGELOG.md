@@ -9,6 +9,11 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 - Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003); rotozoom functions return
   NULL instead of crashing when a temporary surface cannot be allocated.
+- All primitives return -1 for a NULL surface (PRIM-008) and NULL vertex arrays, texture or string (PRIM-009)
+  instead of crashing.
+- `arcColor`/`arcRGBA` with a span of 360 degrees draw a full circle instead of nothing (PRIM-005).
+- `thickLineColor`: a zero-length line of width w is a centered w x w square (was 1.5w and off-centre, PRIM-010);
+  semi-transparent thick lines blend each pixel once (were blended twice, PRIM-011).
 - `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
 - GitHub is now the primary development repository.
 - Build: replaced autotools, Visual Studio solutions and the "Other Builds" collection with CMake (presets for

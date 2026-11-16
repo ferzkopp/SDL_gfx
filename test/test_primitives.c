@@ -694,8 +694,7 @@ static int api_null_surface(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Disabled until PRIM-008 is fixed: all other primitives dereference a NULL surface (access
-   violation) instead of returning -1. */
+/* PRIM-008: all other primitives dereferenced a NULL surface instead of returning -1. */
 static int api_null_surface_crash(void *arg)
 {
 	static const Sint16 vx[] = {1, 10, 5};
@@ -731,7 +730,7 @@ static int api_null_surface_crash(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Disabled until PRIM-009 is fixed: NULL vertex arrays, texture or string are dereferenced. */
+/* PRIM-009: NULL vertex arrays, texture or string were dereferenced. */
 static int api_null_arrays(void *arg)
 {
 	static const Sint16 vx[] = {1, 10, 5};
@@ -770,7 +769,7 @@ static int drawn_bbox(SDL_Surface *s, int *x1, int *y1, int *x2, int *y2)
 	return n;
 }
 
-/* Disabled until PRIM-010 is fixed: a zero-length thick line ("thick point") of width w must be a
+/* PRIM-010: a zero-length thick line ("thick point") of width w must be a
    w x w square centered on the point; thickLineColor draws boxColor(x-w/2, y-w/2, x+w, y+w). */
 static int api_thick_point(void *arg)
 {
@@ -790,8 +789,8 @@ static int api_thick_point(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Disabled until PRIM-005 is fixed: arcColor with end - start = 360 must draw the full circle;
-   the angles are reduced modulo 360 to start == end and nothing is drawn. */
+/* PRIM-005: arcColor with end - start = 360 must draw the full circle;
+   the angles were reduced modulo 360 to start == end and nothing was drawn. */
 static int api_arc_full_circle(void *arg)
 {
 	SDL_Surface *a = GfxTest_CreateCanvas(64, 64, 32), *c = GfxTest_CreateCanvas(64, 64, 32);
@@ -813,7 +812,7 @@ static int api_arc_full_circle(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Disabled until PRIM-011 is fixed: a semi-transparent thick line must blend each pixel once
+/* PRIM-011: a semi-transparent thick line must blend each pixel once
    (like pixelRGBA with the same alpha); thickLineColor runs _murphyWideline twice over the same
    pixels, so every pixel is blended twice. */
 static int api_thick_line_blend_once(void *arg)
@@ -1029,11 +1028,11 @@ static int api_clipping(void *arg)
 static const GfxTestCase api_color_ref = {api_color_equals_rgba, "api_color_equals_rgba", "...Color (0xRRGGBBAA) == ...RGBA", TEST_ENABLED};
 static const GfxTestCase api_invalid_ref = {api_invalid_parameters, "api_invalid_parameters", "Invalid parameters return -1", TEST_ENABLED};
 static const GfxTestCase api_null_ref = {api_null_surface, "api_null_surface", "NULL surface returns -1", TEST_ENABLED};
-static const GfxTestCase api_null_crash_ref = {api_null_surface_crash, "api_null_surface_crash", "NULL surface returns -1 for all primitives (PRIM-008)", TEST_DISABLED};
-static const GfxTestCase api_null_arrays_ref = {api_null_arrays, "api_null_arrays", "NULL vertex arrays/texture/string return -1 (PRIM-009)", TEST_DISABLED};
-static const GfxTestCase api_thick_point_ref = {api_thick_point, "api_thick_point", "Zero-length thick line is a centered w x w square (PRIM-010)", TEST_DISABLED};
-static const GfxTestCase api_arc_full_ref = {api_arc_full_circle, "api_arc_full_circle", "arc 0..360 draws a full circle (PRIM-005)", TEST_DISABLED};
-static const GfxTestCase api_thick_blend_ref = {api_thick_line_blend_once, "api_thick_line_blend_once", "Semi-transparent thick line blends each pixel once (PRIM-011)", TEST_DISABLED};
+static const GfxTestCase api_null_crash_ref = {api_null_surface_crash, "api_null_surface_crash", "NULL surface returns -1 for all primitives (PRIM-008)", TEST_ENABLED};
+static const GfxTestCase api_null_arrays_ref = {api_null_arrays, "api_null_arrays", "NULL vertex arrays/texture/string return -1 (PRIM-009)", TEST_ENABLED};
+static const GfxTestCase api_thick_point_ref = {api_thick_point, "api_thick_point", "Zero-length thick line is a centered w x w square (PRIM-010)", TEST_ENABLED};
+static const GfxTestCase api_arc_full_ref = {api_arc_full_circle, "api_arc_full_circle", "arc 0..360 draws a full circle (PRIM-005)", TEST_ENABLED};
+static const GfxTestCase api_thick_blend_ref = {api_thick_line_blend_once, "api_thick_line_blend_once", "Semi-transparent thick line blends each pixel once (PRIM-011)", TEST_ENABLED};
 static const GfxTestCase api_clip_ref = {api_clipping, "api_clipping", "Primitives honor SDL_SetClipRect", TEST_ENABLED};
 
 static const GfxTestCase *primitivesTests[] = {

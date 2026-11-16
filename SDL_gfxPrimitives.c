@@ -499,6 +499,13 @@ int pixelColor(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color)
 	int result = 0;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Lock the surface 
 	*/
 	if (SDL_MUSTLOCK(dst)) {
@@ -973,6 +980,13 @@ int pixelRGBA(SDL_Surface *dst, Sint16 x, Sint16 y, Uint8 r, Uint8 g, Uint8 b, U
 	Uint32 color;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check Alpha 
 	*/
 	if (a == 255) {
@@ -1189,6 +1203,13 @@ int hlineColor(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 	Uint8 color3[3];
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -1375,6 +1396,13 @@ int vlineColor(SDL_Surface *dst, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
 	Sint16 ytmp;
 	int result = -1;
 	Uint8 *colorptr;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
 
 	/*
 	* Check visibility of clipping rectangle
@@ -2080,6 +2108,13 @@ int boxColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint3
 	Uint8 *colorptr;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -2319,6 +2354,13 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 	Uint8 *colorptr;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Clip line and test if we have to draw 
 	*/
 	if (!(_clipLine(dst, &x1, &y1, &x2, &y2))) {
@@ -2555,6 +2597,13 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 	Uint32 intshift, erracc, erradj;
 	Uint32 erracctmp, wgt, wgtcompmask;
 	int dx, dy, tmp, xdir, y0p1, x0pxdir;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
 
 	/*
 	* Check visibility of clipping rectangle
@@ -2843,6 +2892,13 @@ int circleColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Uint32 color)
 	Uint8 *colorptr;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -3091,6 +3147,13 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 	double dstart, dend, temp = 0.;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -3109,6 +3172,13 @@ int arcColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Sin
 	*/
 	if (rad == 0) {
 		return (pixelColor(dst, x, y, color));
+	}
+
+	/*
+	* Special case for a full turn (e.g. 0..360) - draw a circle (PRIM-005)
+	*/
+	if ((start != end) && ((((int)end - (int)start) % 360) == 0)) {
+		return (circleColor(dst, x, y, rad, color));
 	}
 
 	/*
@@ -3536,6 +3606,13 @@ int filledCircleColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Uint32 c
 	Sint16 ypcy, ymcy, ypcx, ymcx;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -3685,6 +3762,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 	int xmj, xpj, ymi, ypi;
 	int xmk, xpk, ymh, yph;
 	Uint8 *colorptr;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
 
 	/*
 	* Check visibility of clipping rectangle
@@ -4024,6 +4108,13 @@ int aaellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, U
 	int result;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -4293,6 +4384,13 @@ int filledEllipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 	int xmk, xpk;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -4483,6 +4581,13 @@ int _pieColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Si
 	double dr;
 	int numpoints, i;
 	Sint16 *vx, *vy;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
 
 	/*
 	* Check visibility of clipping rectangle
@@ -4909,6 +5014,13 @@ int polygonColor(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, Ui
 	const Sint16 *x1, *y1, *x2, *y2;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -4996,6 +5108,13 @@ int aapolygonColor(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, 
 	int result;
 	int i;
 	const Sint16 *x1, *y1, *x2, *y2;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
 
 	/*
 	* Check visibility of clipping rectangle
@@ -5125,6 +5244,13 @@ int filledPolygonColorMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, i
 	int *gfxPrimitivesPolyIntsNew = NULL;
 	int gfxPrimitivesPolyAllocated = 0;
 	char *tmp;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
 
 	/*
 	* Check visibility of clipping rectangle
@@ -5509,6 +5635,19 @@ int texturedPolygonMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int 
 	char *tmp;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+	/*
+	* Check vertex arrays and texture (PRIM-009)
+	*/
+	if ((vx == NULL) || (vy == NULL) || (texture == NULL)) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -5843,6 +5982,13 @@ int characterColor(SDL_Surface *dst, Sint16 x, Sint16 y, char c, Uint32 color)
 	Uint32 ci;
 
 	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+
+	/*
 	* Check visibility of clipping rectangle
 	*/
 	if ((dst->clip_rect.w == 0) || (dst->clip_rect.h == 0)) {
@@ -6022,6 +6168,19 @@ int stringColor(SDL_Surface *dst, Sint16 x, Sint16 y, const char *s, Uint32 colo
 	Sint16 cury = y;
 	const char *curchar = s;
 
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+	/*
+	* Check string (PRIM-009)
+	*/
+	if (s == NULL) {
+		return (-1);
+	}
+
 	while (*curchar && !result) {
 		result |= characterColor(dst, curx, cury, *curchar, color);
 		switch (charRotation) {
@@ -6142,6 +6301,19 @@ int bezierColor(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, int
 	int i;
 	double *x, *y, t, stepsize;
 	Sint16 x1, y1, x2, y2;
+
+	/*
+	* Check destination surface (PRIM-008)
+	*/
+	if (dst == NULL) {
+		return (-1);
+	}
+	/*
+	* Check vertex arrays (PRIM-009)
+	*/
+	if ((vx == NULL) || (vy == NULL)) {
+		return (-1);
+	}
 
 	/*
 	* Sanity check 
@@ -6731,17 +6903,17 @@ int thickLineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2,
 	if (dst == NULL) return -1;
 	if (width < 1) return -1;
 
-	/* Special case: thick "point" */
+	/* Special case: thick "point", a width x width square centered on the point (PRIM-010) */
 	if ((x1 == x2) && (y1 == y2)) {
 		wh = width / 2;
-		return boxColor(dst, x1 - wh, y1 - wh, x2 + width, y2 + width, color);
+		return boxColor(dst, (Sint16)(x1 - wh), (Sint16)(y1 - wh), (Sint16)(x1 - wh + width - 1), (Sint16)(y1 - wh + width - 1), color);
 	}
 
 	m.dst = dst;
 	m.color = color;
 
+	/* One pass: a second pass with miter 1 redrew the same pixels and blended them twice (PRIM-011) */
 	_murphyWideline(&m, x1, y1, x2, y2, width, 0);
-	_murphyWideline(&m, x1, y1, x2, y2, width, 1);
 
 	return (0);
 }
