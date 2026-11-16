@@ -33,6 +33,7 @@ wrong output), **medium**, **low**.
 | BLIT-001 | medium | blit | `GFX_ALPHA_BLEND` used unsigned arithmetic: a source darker than the destination wrapped around (off by one, bits leaking into the neighboring channel). | "Fix blending of darker sources, alpha offset and DLL exports" |
 | BLIT-002 | medium | blit | `SDL_gfxSetAlpha`/`SDL_gfxMultiplyAlpha` assumed the alpha byte of `0xFF000000`: RGBA8888 surfaces got their red channel modified. | same |
 | FRM-001 | medium | framerate | `SDL_initFramerate(NULL)`/`SDL_setFramerate(NULL, …)` crashed. | "Fix rotozoom with ..." |
+| FRM-002 | medium | framerate | `SDL_framerateDelay` delayed for up to 49 days when the target was in the past across a wrap of the 32-bit tick counter; the float target time lost precision in long runs. | "Make SDL_framerateDelay robust for long runs" |
 | IMGF-003 | medium | imageFilter | `ShiftRightUint`/`ShiftLeftUint` skipped the last word and tail bytes (unaligned reads). | "Replace the MMX image filters ..." |
 | IMGF-005 | medium | imageFilter | `ClipToRange` shortcut tested `Tmax == 25` (typo): clipping to [0, 25] did nothing. | same |
 | PRIM-002 | medium | primitives | Global polygon intersection buffer: leaked and not thread-safe (without the `...MT` parameters). | "Rewrite polygon fill: thread-safe buffer, 64-bit intersections, clipped rows" |

@@ -5,6 +5,8 @@
  */
 #include "gfxtest.h"
 
+#include "SDL_thread.h"
+
 #include "SDL_framerate.h"
 
 static int test_api(void *arg)
@@ -83,13 +85,70 @@ static int test_timing(void *arg)
 	return TEST_COMPLETED;
 }
 
+static volatile int delay_done;
+
+static int SDLCALL delay_thread(void *data)
+{
+	SDL_framerateDelay((FPSmanager *)data);
+	delay_done = 1;
+	return 0;
+}
+
+/* A target time in the past must not cause a delay, also when the 32-bit tick values wrap around
+   (FRM-002: the unsigned comparison turned "3 days late" into a delay of ~46 days). */
+static int test_tick_wrap(void *arg)
+{
+	static FPSmanager manager;
+	SDL_Thread *thread;
+	Uint32 start;
+	(void)arg;
+	SDL_initFramerate(&manager);
+	SDL_setFramerate(&manager, 30);
+	/* 3.1 days in the past; wraps to a large value while SDL_GetTicks() is still small */
+	manager.baseticks = SDL_GetTicks() - 0x10000000u;
+	delay_done = 0;
+	thread = SDL_CreateThread(delay_thread, &manager);
+	start = SDL_GetTicks();
+	while (!delay_done && SDL_GetTicks() - start < 2000) {
+		SDL_Delay(10);
+	}
+	GfxTest_AssertCheck(delay_done, "SDL_framerateDelay returns without delay when behind schedule across a tick wrap");
+	if (delay_done) {
+		SDL_WaitThread(thread, NULL);
+	} else {
+		SDL_KillThread(thread);
+	}
+	return TEST_COMPLETED;
+}
+
+/* Many frames on schedule must keep the target exact (FRM-002: float precision of framecount * rateticks). */
+static int test_long_run_precision(void *arg)
+{
+	FPSmanager manager;
+	Uint32 before, after;
+	(void)arg;
+	SDL_initFramerate(&manager);
+	SDL_setFramerate(&manager, 30);
+	/* pretend 2^25 frames (12.9 days at 30 Hz) were on schedule: target = now + ~33 ms */
+	manager.framecount = 33554432u - 1u;
+	manager.baseticks = SDL_GetTicks() - (Uint32)(33554432.0 * (double)manager.rateticks) + 33u;
+	before = SDL_GetTicks();
+	SDL_framerateDelay(&manager);
+	after = SDL_GetTicks();
+	GfxTest_AssertCheck(after - before >= 15 && after - before <= 60, "Delay after 2^25 frames is about one frame (%u ms)",
+		(unsigned int)(after - before));
+	return TEST_COMPLETED;
+}
 static const GfxTestCase apiRef = {test_api, "framerate_api", "Parameter validation and limits", TEST_ENABLED};
 static const GfxTestCase nullRef = {test_null_manager, "framerate_null_manager", "NULL manager (FRM-001)", TEST_ENABLED};
 static const GfxTestCase countRef = {test_framecount, "framerate_framecount", "Frame counting", TEST_ENABLED};
 static const GfxTestCase zeroRef = {test_zeroed_manager, "framerate_zeroed_manager", "Lazy initialization of a zeroed manager", TEST_ENABLED};
 static const GfxTestCase timingRef = {test_timing, "framerate_timing", "Delay accuracy", TEST_ENABLED};
 
-static const GfxTestCase *framerateTests[] = {&apiRef, &nullRef, &countRef, &zeroRef, NULL};
+static const GfxTestCase wrapRef = {test_tick_wrap, "framerate_tick_wrap", "Behind schedule across a tick wrap (FRM-002)", TEST_ENABLED};
+static const GfxTestCase precisionRef = {test_long_run_precision, "framerate_long_run", "Target time after many frames (FRM-002)", TEST_ENABLED};
+
+static const GfxTestCase *framerateTests[] = {&apiRef, &nullRef, &countRef, &zeroRef, &wrapRef, &precisionRef, NULL};
 static const GfxTestCase *framerateTimingTests[] = {&timingRef, NULL};
 
 const GfxTestSuite framerateTestSuite = {"Framerate", NULL, framerateTests, NULL};

@@ -139,6 +139,11 @@ int SDL_getFramecount(FPSmanager *manager)
 }
 
 /*!
+\brief Number of frames after which SDL_framerateDelay moves baseticks forward (about 9.7 hours at 30 Hz).
+*/
+#define FPS_REBASE_FRAMES (1u << 20)
+
+/*!
 \brief Delay execution to maintain a constant framerate and calculate fps.
 
 Generate a delay to accomodate currently set framerate. Call once in the
@@ -153,7 +158,7 @@ Uint32 SDL_framerateDelay(FPSmanager *manager)
 {
 	Uint32 current_ticks;
 	Uint32 target_ticks;
-	Uint32 the_delay;
+	Sint32 the_delay;
 	Uint32 time_passed = 0;
 
 	/*
@@ -181,11 +186,18 @@ Uint32 SDL_framerateDelay(FPSmanager *manager)
 	current_ticks = _getTicks();
 	time_passed = current_ticks - manager->lastticks;
 	manager->lastticks = current_ticks;
-	target_ticks = manager->baseticks + (Uint32)((float)manager->framecount * manager->rateticks);
+	/* double: a float product loses precision after a few hours of frames (FRM-002) */
+	target_ticks = manager->baseticks + (Uint32)((double)manager->framecount * (double)manager->rateticks);
 
-	if (current_ticks <= target_ticks) {
-		the_delay = target_ticks - current_ticks;
-		SDL_Delay(the_delay);
+	/* Signed difference: correct when the 32-bit tick values wrap around (FRM-002) */
+	the_delay = (Sint32)(target_ticks - current_ticks);
+	if (the_delay >= 0) {
+		SDL_Delay((Uint32)the_delay);
+		/* Rebase regularly so that the frame count and the offset from baseticks stay small */
+		if (manager->framecount >= FPS_REBASE_FRAMES) {
+			manager->baseticks = (target_ticks != 0) ? target_ticks : 1;
+			manager->framecount = 0;
+		}
 	} else {
 		manager->framecount = 0;
 		manager->baseticks = _getTicks();

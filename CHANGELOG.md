@@ -21,6 +21,8 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 - `thickLineColor`: a zero-length line of width w is a centered w x w square (was 1.5w and off-centre, PRIM-010);
   semi-transparent thick lines blend each pixel once (were blended twice, PRIM-011).
 - `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
+- `SDL_framerateDelay` no longer hangs after the 32-bit tick counter wraps (49.7 days) and keeps an exact frame
+  schedule in long runs (FRM-002).
 - `SDL_gfxBlitRGBA`: correct blending when a source channel is darker than the destination (was off by one with
   bits leaking into the neighboring channel, BLIT-001).
 - `SDL_gfxSetAlpha`/`SDL_gfxMultiplyAlpha` modify the alpha channel given by the surface's alpha mask (RGBA8888
