@@ -5361,7 +5361,7 @@ Note: The last two parameters are optional. Without them a temporary buffer is u
 int filledPolygonColorMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color, int **polyInts, int *polyAllocated)
 {
 	int result;
-	int i, y, ints;
+	int i, y, ints, xa, xb, tmp, prevx;
 	int miny, maxy, ystart, yend;
 	int stackInts[GFX_POLY_STACK_INTS];
 	int *buffer;
@@ -5412,8 +5412,26 @@ int filledPolygonColorMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, i
 	result = 0;
 	for (y = ystart; (y <= yend); y++) {
 		ints = _gfxPrimitivesPolyIntersections(vx, vy, n, y, maxy, buffer);
+		prevx = -0x7FFFFFFF;
 		for (i = 0; (i + 1 < ints); i += 2) {
-			result |= hlineColor(dst, _gfxPrimitivesPolyRound(buffer[i], 1), _gfxPrimitivesPolyRound(buffer[i + 1], -1), (Sint16)y, color);
+			xa = _gfxPrimitivesPolyRound(buffer[i], 1);
+			xb = _gfxPrimitivesPolyRound(buffer[i + 1], -1);
+			if (xa > xb) {
+				tmp = xa;
+				xa = xb;
+				xb = tmp;
+			}
+			/* Spans meeting at a vertex share a pixel: draw it once (PRIM-016) */
+			if (xa <= prevx) {
+				xa = prevx + 1;
+			}
+			if (xb > prevx) {
+				prevx = xb;
+			}
+			if (xa > xb) {
+				continue;
+			}
+			result |= hlineColor(dst, (Sint16)xa, (Sint16)xb, (Sint16)y, color);
 		}
 	}
 
@@ -5646,7 +5664,7 @@ int texturedPolygonMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int 
 	SDL_Surface *texture, int texture_dx, int texture_dy, int **polyInts, int *polyAllocated)
 {
 	int result;
-	int i, y, ints;
+	int i, y, ints, xa, xb, tmp, prevx;
 	int miny, maxy, ystart, yend;
 	int stackInts[GFX_POLY_STACK_INTS];
 	int *buffer;
@@ -5697,9 +5715,26 @@ int texturedPolygonMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int 
 	result = 0;
 	for (y = ystart; (y <= yend); y++) {
 		ints = _gfxPrimitivesPolyIntersections(vx, vy, n, y, maxy, buffer);
+		prevx = -0x7FFFFFFF;
 		for (i = 0; (i + 1 < ints); i += 2) {
-			result |= _HLineTextured(dst, _gfxPrimitivesPolyRound(buffer[i], 1), _gfxPrimitivesPolyRound(buffer[i + 1], -1), (Sint16)y, texture,
-				texture_dx, texture_dy);
+			xa = _gfxPrimitivesPolyRound(buffer[i], 1);
+			xb = _gfxPrimitivesPolyRound(buffer[i + 1], -1);
+			if (xa > xb) {
+				tmp = xa;
+				xa = xb;
+				xb = tmp;
+			}
+			/* Spans meeting at a vertex share a pixel: draw it once (PRIM-016) */
+			if (xa <= prevx) {
+				xa = prevx + 1;
+			}
+			if (xb > prevx) {
+				prevx = xb;
+			}
+			if (xa > xb) {
+				continue;
+			}
+			result |= _HLineTextured(dst, (Sint16)xa, (Sint16)xb, (Sint16)y, texture, texture_dx, texture_dy);
 		}
 	}
 

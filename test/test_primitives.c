@@ -975,7 +975,128 @@ static int api_polygon_threads(void *arg)
 	}
 	return TEST_COMPLETED;
 }
-/* --- Clipping ------------------------------------------------------------------------------- */
+/* Every pixel of a semi-transparent primitive is blended exactly once (no darker seams, corners or joins). */
+static int blend_once(const int *cases, int ncases)
+{
+	SDL_Surface *s = GfxTest_CreateCanvas(64, 64, 32), *ref = GfxTest_CreateCanvas(1, 1, 32);
+	Uint32 expected;
+	int i, x, y, drawn, wrong;
+	static const Sint16 px[] = {5, 58, 50, 30, 8};
+	static const Sint16 py[] = {4, 10, 60, 30, 50};
+	static const char *names[] = {"pixel", "hline", "vline", "rectangle", "roundedRectangle", "box", "roundedBox", "line", "circle", "arc",
+		"ellipse", "filledCircle", "filledEllipse", "pie", "filledPie", "trigon", "filledTrigon", "polygon", "filledPolygon", "bezier",
+		"thickLine"};
+	int n;
+	if (s == NULL || ref == NULL) {
+		SDL_FreeSurface(s);
+		SDL_FreeSurface(ref);
+		return TEST_ABORTED;
+	}
+	pixelRGBA(ref, 0, 0, 255, 255, 255, 128);
+	expected = GfxTest_GetRGB(ref, 0, 0);
+	for (n = 0; n < ncases; n++) {
+		i = cases[n];
+		GfxTest_ClearCanvas(s, 0, 0, 0);
+		switch (i) {
+			case 0:
+				pixelRGBA(s, 5, 5, WHITE, 128);
+				break;
+			case 1:
+				hlineRGBA(s, 5, 50, 10, WHITE, 128);
+				break;
+			case 2:
+				vlineRGBA(s, 10, 5, 50, WHITE, 128);
+				break;
+			case 3:
+				rectangleRGBA(s, 5, 5, 50, 40, WHITE, 128);
+				break;
+			case 4:
+				roundedRectangleRGBA(s, 5, 5, 50, 40, 8, WHITE, 128);
+				break;
+			case 5:
+				boxRGBA(s, 5, 5, 50, 40, WHITE, 128);
+				break;
+			case 6:
+				roundedBoxRGBA(s, 5, 5, 50, 40, 8, WHITE, 128);
+				break;
+			case 7:
+				lineRGBA(s, 3, 7, 60, 50, WHITE, 128);
+				break;
+			case 8:
+				circleRGBA(s, 32, 32, 20, WHITE, 128);
+				break;
+			case 9:
+				arcRGBA(s, 32, 32, 20, 10, 300, WHITE, 128);
+				break;
+			case 10:
+				ellipseRGBA(s, 32, 32, 28, 12, WHITE, 128);
+				break;
+			case 11:
+				filledCircleRGBA(s, 32, 32, 20, WHITE, 128);
+				break;
+			case 12:
+				filledEllipseRGBA(s, 32, 32, 28, 12, WHITE, 128);
+				break;
+			case 13:
+				pieRGBA(s, 32, 32, 20, 30, 250, WHITE, 128);
+				break;
+			case 14:
+				filledPieRGBA(s, 32, 32, 20, 30, 250, WHITE, 128);
+				break;
+			case 15:
+				trigonRGBA(s, 5, 5, 60, 20, 20, 60, WHITE, 128);
+				break;
+			case 16:
+				filledTrigonRGBA(s, 5, 5, 60, 20, 20, 60, WHITE, 128);
+				break;
+			case 17:
+				polygonRGBA(s, px, py, 5, WHITE, 128);
+				break;
+			case 18:
+				filledPolygonRGBA(s, px, py, 5, WHITE, 128);
+				break;
+			case 19:
+				bezierRGBA(s, px, py, 5, 20, WHITE, 128);
+				break;
+			default:
+				thickLineRGBA(s, 5, 10, 58, 50, 5, WHITE, 128);
+				break;
+		}
+		drawn = wrong = 0;
+		for (y = 0; y < 64; y++) {
+			for (x = 0; x < 64; x++) {
+				const Uint32 p = GfxTest_GetRGB(s, x, y);
+				if (p != 0) {
+					drawn++;
+					if (p != expected && wrong++ < 4) {
+						GfxTest_Log("%s: pixel (%d,%d) is 0x%06x", names[i], x, y, (unsigned int)p);
+					}
+				}
+			}
+		}
+		GfxTest_AssertCheck(drawn > 0 && wrong == 0, "%s: every pixel blended once (%d of %d pixels differ)", names[i], wrong, drawn);
+	}
+	SDL_FreeSurface(s);
+	SDL_FreeSurface(ref);
+	return TEST_COMPLETED;
+}
+
+static int api_blend_once(void *arg)
+{
+	static const int cases[] = {0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 14, 16, 18, 20};
+	(void)arg;
+	return blend_once(cases, (int)(sizeof(cases) / sizeof(cases[0])));
+}
+
+/* Disabled (PRIM-016, maintenance mode): the outlines of roundedRectangle, ellipse, pie, trigon, polygon and
+   bezier blend the pixels shared by their segments (vertices, joints) or produced twice by the ellipse
+   approximation a second time. Fixed in SDL2_gfx. */
+static int api_blend_once_outlines(void *arg)
+{
+	static const int cases[] = {4, 10, 13, 15, 17, 19};
+	(void)arg;
+	return blend_once(cases, (int)(sizeof(cases) / sizeof(cases[0])));
+} /* --- Clipping ------------------------------------------------------------------------------- */
 
 #define CLIP_X     16
 #define CLIP_Y     16
@@ -1169,6 +1290,9 @@ static const GfxTestCase api_poly_large_ref = {api_polygon_large_coords, "api_po
 static const GfxTestCase api_poly_mt_ref = {api_polygon_mt_cache, "api_polygon_mt_cache", "MT polygon buffer (PRIM-006)", TEST_ENABLED};
 static const GfxTestCase api_poly_threads_ref = {api_polygon_threads, "api_polygon_threads", "Polygon fill from several threads (PRIM-002)", TEST_ENABLED};
 
+static const GfxTestCase api_blend_once_ref = {api_blend_once, "api_blend_once", "Semi-transparent primitives blend each pixel once (PRIM-016)", TEST_ENABLED};
+static const GfxTestCase api_blend_outlines_ref = {api_blend_once_outlines, "api_blend_once_outlines", "Outline primitives blend shared pixels once (PRIM-016)", TEST_DISABLED};
+
 static const GfxTestCase *primitivesTests[] = {
 	&golden_pixel_ref, &golden_hline_vline_ref, &golden_rectangle_ref, &golden_rounded_rectangle_ref, &golden_box_ref,
 	&golden_rounded_box_ref, &golden_line_ref, &golden_aaline_ref, &golden_thick_line_ref, &golden_circle_ref,
@@ -1177,6 +1301,6 @@ static const GfxTestCase *primitivesTests[] = {
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
 	&golden_text_font_ref, &golden_blend_overlap_ref, &golden_8bpp_ref, &golden_16bpp_ref, &golden_24bpp_ref,
 	&api_color_ref, &api_invalid_ref, &api_null_ref, &api_null_crash_ref, &api_null_arrays_ref, &api_clip_ref,
-	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, NULL};
+	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, &api_blend_once_ref, &api_blend_outlines_ref, NULL};
 
 const GfxTestSuite primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

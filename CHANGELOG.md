@@ -13,6 +13,7 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
   buffer, which also leaked; PRIM-002), correct for coordinates spanning more than 32767 pixels (PRIM-007), and
   only rows inside the clipping rectangle are processed (huge pies took seconds, PERF-001). The caller-provided
   cache of the `...MT` functions is grown with `realloc` and stays valid on failure.
+- Semi-transparent filled and textured polygons blend the pixel where two spans meet at a vertex once (PRIM-016).
 - `texturedPolygon`/`texturedPolygonMT` return 0 on success (returned 1) and for polygons outside the surface
   (returned -1, PRIM-013).
 - All primitives return -1 for a NULL surface (PRIM-008) and NULL vertex arrays, texture or string (PRIM-009)
