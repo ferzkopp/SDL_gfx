@@ -45,12 +45,16 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
     (no effect); all filters support in-place operation (`Dest == Src`)
 - Worked around an MSVC 19.51 optimizer bug that broke `SDL_imageFilterAbsDiff` in Release builds.
 - `gfxPrimitivesSetFont` rejects glyphs larger than 4096 pixels (uses the built-in font, FONT-002).
+- Anti-aliased ellipses with radii above about 1200 have the correct shape (32-bit overflow, PRIM-019).
+- Rotozoomer: 64-bit source positions, correct for small zoom factors and sources wider than 32767 pixels (ROTO-008);
+  no division by zero for a smooth zoom to one pixel (ROTO-007); further undefined behavior found by the Linux
+  sanitizers removed (PRIM-018, PRIM-020, ROTO-006, ROTO-009).
 - GitHub is now the primary development repository.
 - Build: replaced autotools, Visual Studio solutions and the "Other Builds" collection with CMake (presets for
   Windows/MSVC and Linux), an exported CMake package (`find_package(SDL_gfx)`, targets `SDL_gfx::SDL_gfx` /
   `SDL_gfx::SDL_gfx-static`) and pkg-config file `SDL_gfx.pc`; headers install to `include/SDL`.
 - Supports classic SDL 1.2 (libsdl-org/SDL-1.2) and sdl12-compat; scripts set up the Windows and Linux
-  development environment and build a pinned SDL 1.2.
+  development environment and build a pinned SDL 1.2. All tests pass with both providers on Linux.
 - Fixed MSVC Release builds (`C2169: lrint: intrinsic function, cannot be defined`): use the C runtime `lrint()`.
 - Moved the test programs to `demo/` and the sample images to `test/data/`; added CTest.
 - Removed the generated HTML documentation from the repository; documentation in `README.md` and `docs/`,

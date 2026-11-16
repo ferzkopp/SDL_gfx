@@ -14,6 +14,7 @@ commit references the IDs, and every finding has a test case in `test/`.
 | clang-tidy 23 (`.clang-tidy`) | 100 → 0 |
 | cppcheck 2.22 | 8 → 0 |
 | Manual review and comparison with SDL2_gfx | see below |
+| Linux (Mint 22.3): GCC 13 `-Wall -Wextra -Werror`, clang 18 ASan + UBSan, classic SDL-1.2 and sdl12-compat 1.2.78 | SA-106 (GCC/clang warnings), TOOL-002 (sdl12-compat); the UBSan findings of SDL2_gfx in the shared code (PRIM-018 to PRIM-020, ROTO-006 to ROTO-009) |
 
 ## Findings
 
@@ -28,6 +29,10 @@ wrong output), **medium**, **low**.
 | ROTO-001 | high | rotozoom | `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` mixed up `zoomx` and `zoomy` (GitHub SDL_gfx#2). | "Fix rotozoom with different x/y zoom, 8-bit flips and NULL FPS manager" |
 | ROTO-002 | high | rotozoom | 8-bit zoom with negative factors stored signed steps in `Uint32` tables: wild pointer and crash on 64-bit. | same |
 | ROTO-004 | medium | rotozoom | NaN/infinite angles or zoom factors and sizes beyond the `int` range were converted to `int` (undefined behavior, garbage sizes). | "Reject NaN, infinite and huge rotozoom parameters" |
+| PRIM-019 | medium | primitives | `aaellipseColor` used 32-bit error terms that overflow for radii above about 1200: large anti-aliased ellipses were drawn with a wrong shape (`ellipseColor`/`filledEllipseColor` use a different algorithm and are correct). Found in SDL2_gfx by UBSan. | fixed ("Fix undefined behavior found by the Linux sanitizers") — 64-bit error terms; test `api_ellipse_large` |
+| ROTO-008 | medium | rotozoom | The 16.16 source positions overflowed 32 bits for small zoom factors or large surfaces; the unsmoothed paths truncated the position to `short` (wrong pixels from sources wider than 32767). | fixed ("Fix undefined behavior found by the Linux sanitizers") — 64-bit positions |
+| PRIM-018, PRIM-020, ROTO-006, ROTO-007, ROTO-009 | low | primitives, rotozoom | Undefined behavior shared with SDL2_gfx: signed shifts in the anti-aliased line step (here lines are clipped to the surface first, so only surfaces higher than 32767 pixels were affected), unchecked `double` to `Sint16` conversion of bezier points, left shifts of negative values, division by zero for a smooth zoom to one pixel, pointer arithmetic on the NULL pixels of an empty `shrinkSurface` result. | fixed ("Fix undefined behavior found by the Linux sanitizers") |
+| TOOL-002 | low | tests | With sdl12-compat the golden comparisons failed: the harness converted canvases with the SDL blitter, and sdl12-compat (SDL2) expands 5/6-bit channels to the full range (31 -> 255 instead of 248) and blends glyph blits with ±1 different rounding; it also does not maintain the `locked` field, so the locked-surface checks of `SDL_gfxBlitRGBA` cannot work. | fixed ("Make the test harness independent of the SDL 1.2 provider") — own pixel conversion with the classic expansion, ±1 tolerance on sdl12-compat, lock checks skipped there |
 | PRIM-008 | high | primitives | Most primitives dereferenced a NULL surface. | "Fix NULL handling, full-turn arcs and thick lines in the primitives" |
 | TOOL-001 | high | imageFilter | MSVC 19.51 `/O2` miscompiles `abs()` of a byte difference (`SDL_imageFilterAbsDiff` wrong in Release). | "Work around MSVC 19.51 optimizer bug" |
 | PORT-001 | high | primitives | Local MSVC `lrint()` replacement: C2169 in Release builds. | "Fix MSVC Release build" |
@@ -57,6 +62,7 @@ wrong output), **medium**, **low**.
 | BLIT-003 | low | blit | `GFX_ALPHA_ADJUST_ARRAY` was declared in the header but not exported from the DLL. | "Fix blending of darker sources, ..." |
 | BLD-001 | low | headers | Export macros only handled `_MSC_VER` (MinGW/Cygwin DLLs). | same / "Replace the MMX image filters ..." |
 | SA-105 | low | blit | Unparenthesized macro arguments in `SDL_gfxBlitFunc.h`, switches without default. | "Resolve static analysis findings" |
+| SA-106 | low | craft | GCC/clang warnings not reported by MSVC: `GFX_DUFFS_LOOP4` fall throughs (now marked with `GFX_FALLTHROUGH`), a `//` comment ending in a backslash, `(void)` prototypes; demos: out-of-bounds reads in `TestGfxPrimitives` (element 512 of 512-element arrays), `char` color values, binary font files opened in text mode by `TestFonts`. | fixed ("Fix GCC warnings in the library and demos", "Fix out-of-bounds reads in the TestGfxPrimitives demo") |
 
 PRIM-003 (radii between 0 and 1) does not apply to the integer API. ROTO-005 (palette lost by `rotateSurface90Degrees`)
 does not apply either: here the function accepts only 32-bit surfaces.

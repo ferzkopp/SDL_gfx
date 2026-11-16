@@ -100,6 +100,22 @@ well; the presets fall back to the system SDL when `<root>/install/sdl1` does no
 
 Available presets: `linux-debug`, `linux-release`.
 
+Verified on Linux Mint 22.3 (Ubuntu 24.04 base) with GCC 13, and with clang 18 AddressSanitizer +
+UndefinedBehaviorSanitizer, against both providers. The golden images are the same for both: the test harness converts
+pixels itself; with sdl12-compat the golden comparisons allow ±1 per channel (SDL2 blends the glyph blits of the text
+functions with different rounding) and the locked-surface checks are skipped (sdl12-compat does not maintain the
+`locked` field; TOOL-002 in [CODE_REVIEW.md](CODE_REVIEW.md)).
+
+`--sdl 1-compat` replaces the classic installation in `<root>/install/sdl1`. To keep both, install sdl12-compat into
+another dependency root and point CMake at it; sdl12-compat loads SDL2 at run time:
+
+```bash
+./scripts/setup-sdl-linux.sh --sdl 1-compat --deps-root ../build/compat-deps
+cmake --preset linux-debug -B build/linux-compat -DCMAKE_PREFIX_PATH=$PWD/../build/compat-deps/install/sdl1
+cmake --build build/linux-compat
+LD_LIBRARY_PATH=$PWD/../build/compat-deps/install/sdl2/lib ctest --test-dir build/linux-compat -LE timing
+```
+
 ## VS Code
 
 Open the repository folder (or the multi-root `.code-workspace` of the modernization workspace).
