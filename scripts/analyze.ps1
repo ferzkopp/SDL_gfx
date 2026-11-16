@@ -52,21 +52,21 @@ try {
     # 1. MSVC /analyze (clean build so that every file is analyzed)
     Invoke-Native cmake --preset win-analyze | Out-Null
     $msvc = Invoke-Capture cmake --build --preset win-analyze --clean-first
-    $msvc | Set-Content (Join-Path $out 'msvc-analyze.txt')
+    Set-Content -Path (Join-Path $out 'msvc-analyze.txt') -Value @($msvc)
     $summary['MSVC /analyze (C6xxx/C28xxx)'] = @($msvc | Select-String -Pattern 'warning C(6|28)\d{3}' | Select-Object -ExpandProperty Line -Unique).Count
 
     # 2. clang-tidy
     Invoke-Native cmake --preset $Preset | Out-Null
     $db = Join-Path $repo "build\$Preset"
     $tidy = Invoke-Capture clang-tidy -p $db --quiet @sources
-    $tidy | Set-Content (Join-Path $out 'clang-tidy.txt')
+    Set-Content -Path (Join-Path $out 'clang-tidy.txt') -Value @($tidy)
     $summary['clang-tidy'] = @($tidy | Select-String -Pattern ': (warning|error): ' | Select-Object -ExpandProperty Line -Unique).Count
 
     # 3. cppcheck
     $filters = $sources | ForEach-Object { "--file-filter=*$_" }
     $cpp = Invoke-Capture cppcheck "--project=$(Join-Path $db 'compile_commands.json')" '--enable=warning,performance,portability' `
         --std=c99 --inline-suppr --quiet '--template={file}:{line}: {severity}: {message} [{id}]' @filters
-    $cpp | Set-Content (Join-Path $out 'cppcheck.txt')
+    Set-Content -Path (Join-Path $out 'cppcheck.txt') -Value @($cpp)
     $summary['cppcheck'] = @($cpp | Select-String -Pattern ': (error|warning|performance|portability): ').Count
 
     Write-Host ''
