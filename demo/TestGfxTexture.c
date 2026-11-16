@@ -58,7 +58,7 @@ void ClearScreen(SDL_Surface *screen)
 
 #define NUM_POINTS 150
 
-void Draw(SDL_Surface *screen)
+int Draw(SDL_Surface *screen)
 {
 	int i, rate, x, y, dx, dy;
 	int psize = NUM_POINTS;
@@ -91,12 +91,12 @@ void Draw(SDL_Surface *screen)
 	/* Polygon for blended texture */
 	polygon_alpha_x[0] = 0;
 	polygon_alpha_y[0] = 0;
-	polygon_alpha_x[1] = width_half;
+	polygon_alpha_x[1] = (Sint16)width_half;
 	polygon_alpha_y[1] = 0;
-	polygon_alpha_x[2] = screen->w * 2 / 3;
-	polygon_alpha_y[2] = screen->h;
+	polygon_alpha_x[2] = (Sint16)(screen->w * 2 / 3);
+	polygon_alpha_y[2] = (Sint16)screen->h;
 	polygon_alpha_x[3] = 0;
-	polygon_alpha_y[3] = screen->h;
+	polygon_alpha_y[3] = (Sint16)screen->h;
 
 	/* Set/switch framerate */
 	rate = 25;
@@ -108,18 +108,18 @@ void Draw(SDL_Surface *screen)
 		/* Generate wave polygon */
 		sin_start++;
 		polygon_x[0] = 0;
-		polygon_y[0] = screen->h;
+		polygon_y[0] = (Sint16)screen->h;
 		polygon_x[1] = 0;
-		polygon_y[1] = height_half;
+		polygon_y[1] = (Sint16)height_half;
 		for (i = 2; i < psize - 2; i++) {
-			polygon_x[i] = (screen->w * (i - 2)) / (psize - 5);
-			polygon_y[i] = (Sint16)(sin(sin_start / 100) * 200) + height_half - (Sint16)(sin((i + sin_start) / 20) * sin_amp);
+			polygon_x[i] = (Sint16)((screen->w * (i - 2)) / (psize - 5));
+			polygon_y[i] = (Sint16)((Sint16)(sin(sin_start / 100) * 200) + height_half - (Sint16)(sin((i + sin_start) / 20) * sin_amp));
 		}
 
-		polygon_x[psize - 2] = screen->w;
-		polygon_y[psize - 2] = height_half;
-		polygon_x[psize - 1] = screen->w;
-		polygon_y[psize - 1] = screen->h;
+		polygon_x[psize - 2] = (Sint16)screen->w;
+		polygon_y[psize - 2] = (Sint16)height_half;
+		polygon_x[psize - 1] = (Sint16)screen->w;
+		polygon_y[psize - 1] = (Sint16)screen->h;
 
 		/* Event handler */
 		HandleEvent();
@@ -242,8 +242,6 @@ int main(int argc, char *argv[])
 	/* Set the window manager title bar */
 	SDL_WM_SetCaption("texturedPolygon test", "texturedPolygon");
 
-	/* Do all the drawing work */
-	Draw(screen);
-
-	return (0);
+	/* Do all the drawing work; Draw() does not return, the program ends via exit() in HandleEvent() */
+	return (Draw(screen));
 }

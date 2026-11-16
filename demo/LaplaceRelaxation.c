@@ -74,15 +74,15 @@ void ClearScreen(SDL_Surface *screen)
 Returns a potential value from either the static or the dynamic charge map based 
 on the binarized map at coordinates x,y for a grid of size w,h clamping to 0 at the edges. 
 */
-double GetPotential(Uint8 *map, Uint8 *greyscale, double *relaxed, int x, int y, int w, int h)
+double GetPotential(Uint8 *map, Uint8 *greyscale, double *relaxed, int x, int y, int width, int height)
 {
 	int offset;
 	double v;
 
-	if ((x < 0) || (y < 0) || (x > (w - 1)) || (y > (h - 1))) {
+	if ((x < 0) || (y < 0) || (x > (width - 1)) || (y > (height - 1))) {
 		v = 0.0;
 	} else {
-		offset = x + w * y;
+		offset = x + width * y;
 		if ((Uint8)map[offset] != 0) {
 			v = (double)greyscale[offset];
 		} else {
@@ -218,7 +218,7 @@ void Draw(SDL_Surface *screen, char *bmpfile)
 	/* --- Prepare relaxation loop --- */
 
 	/* Binarize luminance map */
-	SDL_imageFilterBinarizeUsingThreshold(grayscale, map, mapsize, threshold);
+	SDL_imageFilterBinarizeUsingThreshold(grayscale, map, mapsize, (unsigned char)threshold);
 
 	/* Create cos^5 based lookup table */
 	t = 0.0;
@@ -274,7 +274,7 @@ void Draw(SDL_Surface *screen, char *bmpfile)
 					} else {
 						r = g = b = lookupTable[(Uint8)*currelax];
 					}
-					pixelRGBA(mapped_picture, x, y, r, g, b, 255);
+					pixelRGBA(mapped_picture, (Sint16)x, (Sint16)y, r, g, b, 255);
 					currelax++;
 				}
 			}

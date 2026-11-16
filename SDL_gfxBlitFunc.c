@@ -429,8 +429,8 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 	*/
 	if (dstrect == NULL) {
 		dr.x = dr.y = 0;
-		dr.w = dst->w;
-		dr.h = dst->h;
+		dr.w = (Uint16)dst->w;
+		dr.h = (Uint16)dst->h;
 	} else {
 		dr = *dstrect;
 	}
@@ -445,7 +445,7 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 		w = srcrect->w;
 		if (srcx < 0) {
 			w += srcx;
-			dr.x -= srcx;
+			dr.x = (Sint16)(dr.x - srcx);
 			srcx = 0;
 		}
 		maxw = src->w - srcx;
@@ -456,7 +456,7 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 		h = srcrect->h;
 		if (srcy < 0) {
 			h += srcy;
-			dr.y -= srcy;
+			dr.y = (Sint16)(dr.y - srcy);
 			srcy = 0;
 		}
 		maxh = src->h - srcy;
@@ -479,7 +479,7 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 		dx = clip->x - dr.x;
 		if (dx > 0) {
 			w -= dx;
-			dr.x += dx;
+			dr.x = (Sint16)(dr.x + dx);
 			srcx += dx;
 		}
 		dx = dr.x + w - clip->x - clip->w;
@@ -489,7 +489,7 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 		dy = clip->y - dr.y;
 		if (dy > 0) {
 			h -= dy;
-			dr.y += dy;
+			dr.y = (Sint16)(dr.y + dy);
 			srcy += dy;
 		}
 		dy = dr.y + h - clip->y - clip->h;
@@ -498,10 +498,10 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 	}
 
 	if (w > 0 && h > 0) {
-		sr.x = srcx;
-		sr.y = srcy;
-		sr.w = dr.w = w;
-		sr.h = dr.h = h;
+		sr.x = (Sint16)srcx;
+		sr.y = (Sint16)srcy;
+		sr.w = dr.w = (Uint16)w;
+		sr.h = dr.h = (Uint16)h;
 		return (_SDL_gfxBlitRGBACall(src, &sr, dst, &dr));
 	}
 

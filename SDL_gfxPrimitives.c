@@ -101,10 +101,10 @@ int fastPixelColorNolock(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color)
 		p = (Uint8 *)dst->pixels + y * dst->pitch + x * bpp;
 		switch (bpp) {
 			case 1:
-				*p = color;
+				*p = (Uint8)color;
 				break;
 			case 2:
-				*(Uint16 *)p = color;
+				*(Uint16 *)p = (Uint16)color;
 				break;
 			case 3:
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
@@ -153,10 +153,10 @@ int fastPixelColorNolockNoclip(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 colo
 	p = (Uint8 *)dst->pixels + y * dst->pitch + x * bpp;
 	switch (bpp) {
 		case 1:
-			*p = color;
+			*p = (Uint8)color;
 			break;
 		case 2:
-			*(Uint16 *)p = color;
+			*(Uint16 *)p = (Uint16)color;
 			break;
 		case 3:
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
@@ -306,7 +306,7 @@ int _putPixelAlpha(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color, Uint8 alp
 			case 1: { /* Assuming 8-bpp */
 				Uint8 *pixel = (Uint8 *)dst->pixels + y * dst->pitch + x;
 				if (alpha == 255) {
-					*pixel = color;
+					*pixel = (Uint8)color;
 				} else {
 					Uint8 R, G, B;
 					SDL_Palette *palette = format->palette;
@@ -320,18 +320,18 @@ int _putPixelAlpha(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color, Uint8 alp
 					sG = sColor.g;
 					sB = sColor.b;
 
-					R = dR + ((sR - dR) * alpha >> 8);
-					G = dG + ((sG - dG) * alpha >> 8);
-					B = dB + ((sB - dB) * alpha >> 8);
+					R = (Uint8)(dR + ((sR - dR) * alpha >> 8));
+					G = (Uint8)(dG + ((sG - dG) * alpha >> 8));
+					B = (Uint8)(dB + ((sB - dB) * alpha >> 8));
 
-					*pixel = SDL_MapRGB(format, R, G, B);
+					*pixel = (Uint8)SDL_MapRGB(format, R, G, B);
 				}
 			} break;
 
 			case 2: { /* Probably 15-bpp or 16-bpp */
 				Uint16 *pixel = (Uint16 *)dst->pixels + y * dst->pitch / 2 + x;
 				if (alpha == 255) {
-					*pixel = color;
+					*pixel = (Uint16)color;
 				} else {
 					Uint16 R, G, B, A;
 					Uint16 dc = *pixel;
@@ -345,13 +345,13 @@ int _putPixelAlpha(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color, Uint8 alp
 					dG = (dc & Gmask);
 					dB = (dc & Bmask);
 
-					R = (dR + (((color & Rmask) - dR) * alpha >> 8)) & Rmask;
-					G = (dG + (((color & Gmask) - dG) * alpha >> 8)) & Gmask;
-					B = (dB + (((color & Bmask) - dB) * alpha >> 8)) & Bmask;
+					R = (Uint16)((dR + (((color & Rmask) - dR) * alpha >> 8)) & Rmask);
+					G = (Uint16)((dG + (((color & Gmask) - dG) * alpha >> 8)) & Gmask);
+					B = (Uint16)((dB + (((color & Bmask) - dB) * alpha >> 8)) & Bmask);
 					*pixel = R | G | B;
 					if (Amask != 0) {
 						dA = (dc & Amask);
-						A = (dA + (((color & Amask) - dA) * alpha >> 8)) & Amask;
+						A = (Uint16)((dA + (((color & Amask) - dA) * alpha >> 8)) & Amask);
 						*pixel |= A;
 					}
 				}
@@ -366,26 +366,26 @@ int _putPixelAlpha(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color, Uint8 alp
 				Gshift = format->Gshift;
 				Bshift = format->Bshift;
 
-				Rshift8 = Rshift >> 3;
-				Gshift8 = Gshift >> 3;
-				Bshift8 = Bshift >> 3;
+				Rshift8 = (Uint8)(Rshift >> 3);
+				Gshift8 = (Uint8)(Gshift >> 3);
+				Bshift8 = (Uint8)(Bshift >> 3);
 
 				sR = (color >> Rshift) & 0xFF;
 				sG = (color >> Gshift) & 0xFF;
 				sB = (color >> Bshift) & 0xFF;
 
 				if (alpha == 255) {
-					*(pixel + Rshift8) = sR;
-					*(pixel + Gshift8) = sG;
-					*(pixel + Bshift8) = sB;
+					*(pixel + Rshift8) = (Uint8)sR;
+					*(pixel + Gshift8) = (Uint8)sG;
+					*(pixel + Bshift8) = (Uint8)sB;
 				} else {
 					dR = *((pixel) + Rshift8);
 					dG = *((pixel) + Gshift8);
 					dB = *((pixel) + Bshift8);
 
-					R = dR + ((sR - dR) * alpha >> 8);
-					G = dG + ((sG - dG) * alpha >> 8);
-					B = dB + ((sB - dB) * alpha >> 8);
+					R = (Uint8)(dR + ((sR - dR) * alpha >> 8));
+					G = (Uint8)(dG + ((sG - dG) * alpha >> 8));
+					B = (Uint8)(dB + ((sB - dB) * alpha >> 8));
 
 					*((pixel) + Rshift8) = R;
 					*((pixel) + Gshift8) = G;
@@ -525,8 +525,8 @@ int pixelColor(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color)
 	*/
 	alpha = color & 0x000000ff;
 	mcolor =
-		SDL_MapRGBA(dst->format, (color & 0xff000000) >> 24,
-			(color & 0x00ff0000) >> 16, (color & 0x0000ff00) >> 8, alpha);
+		SDL_MapRGBA(dst->format, (Uint8)((color & 0xff000000) >> 24),
+			(Uint8)((color & 0x00ff0000) >> 16), (Uint8)((color & 0x0000ff00) >> 8), alpha);
 
 	/*
 	* Draw 
@@ -564,8 +564,8 @@ int pixelColorNolock(SDL_Surface *dst, Sint16 x, Sint16 y, Uint32 color)
 	*/
 	alpha = color & 0x000000ff;
 	mcolor =
-		SDL_MapRGBA(dst->format, (color & 0xff000000) >> 24,
-			(color & 0x00ff0000) >> 16, (color & 0x0000ff00) >> 8, alpha);
+		SDL_MapRGBA(dst->format, (Uint8)((color & 0xff000000) >> 24),
+			(Uint8)((color & 0x00ff0000) >> 16), (Uint8)((color & 0x0000ff00) >> 8), alpha);
 
 	/*
 	* Draw 
@@ -620,7 +620,7 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 				row = (Uint8 *)dst->pixels + y * dst->pitch;
 				for (x = x1; x <= x2; x++) {
 					if (alpha == 255) {
-						*(row + x) = color;
+						*(row + x) = (Uint8)color;
 					} else {
 						pixel = row + x;
 
@@ -629,11 +629,11 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 						dG = dColor.g;
 						dB = dColor.b;
 
-						R = dR + ((sR - dR) * alpha >> 8);
-						G = dG + ((sG - dG) * alpha >> 8);
-						B = dB + ((sB - dB) * alpha >> 8);
+						R = (Uint8)(dR + ((sR - dR) * alpha >> 8));
+						G = (Uint8)(dG + ((sG - dG) * alpha >> 8));
+						B = (Uint8)(dB + ((sB - dB) * alpha >> 8));
 
-						*pixel = SDL_MapRGB(format, R, G, B);
+						*pixel = (Uint8)SDL_MapRGB(format, R, G, B);
 					}
 				}
 			}
@@ -657,7 +657,7 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 				row = (Uint16 *)dst->pixels + y * dst->pitch / 2;
 				for (x = x1; x <= x2; x++) {
 					if (alpha == 255) {
-						*(row + x) = color;
+						*(row + x) = (Uint16)color;
 					} else {
 						pixel = row + x;
 						dc = *pixel;
@@ -666,13 +666,13 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 						dG = (dc & Gmask);
 						dB = (dc & Bmask);
 
-						R = (dR + ((sR - dR) * alpha >> 8)) & Rmask;
-						G = (dG + ((sG - dG) * alpha >> 8)) & Gmask;
-						B = (dB + ((sB - dB) * alpha >> 8)) & Bmask;
+						R = (Uint16)((dR + ((sR - dR) * alpha >> 8)) & Rmask);
+						G = (Uint16)((dG + ((sG - dG) * alpha >> 8)) & Gmask);
+						B = (Uint16)((dB + ((sB - dB) * alpha >> 8)) & Bmask);
 						*pixel = R | G | B;
 						if (Amask != 0) {
 							dA = (dc & Amask);
-							A = (dA + ((sA - dA) * alpha >> 8)) & Amask;
+							A = (Uint16)((dA + ((sA - dA) * alpha >> 8)) & Amask);
 							*pixel |= A;
 						}
 					}
@@ -689,9 +689,9 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 			Gshift = format->Gshift;
 			Bshift = format->Bshift;
 
-			Rshift8 = Rshift >> 3;
-			Gshift8 = Gshift >> 3;
-			Bshift8 = Bshift >> 3;
+			Rshift8 = (Uint8)(Rshift >> 3);
+			Gshift8 = (Uint8)(Gshift >> 3);
+			Bshift8 = (Uint8)(Bshift >> 3);
 
 			sR = (color >> Rshift) & 0xff;
 			sG = (color >> Gshift) & 0xff;
@@ -703,17 +703,17 @@ int _filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y
 					pixel = row + x * 3;
 
 					if (alpha == 255) {
-						*(pixel + Rshift8) = sR;
-						*(pixel + Gshift8) = sG;
-						*(pixel + Bshift8) = sB;
+						*(pixel + Rshift8) = (Uint8)sR;
+						*(pixel + Gshift8) = (Uint8)sG;
+						*(pixel + Bshift8) = (Uint8)sB;
 					} else {
 						dR = *((pixel) + Rshift8);
 						dG = *((pixel) + Gshift8);
 						dB = *((pixel) + Bshift8);
 
-						R = dR + ((sR - dR) * alpha >> 8);
-						G = dG + ((sG - dG) * alpha >> 8);
-						B = dB + ((sB - dB) * alpha >> 8);
+						R = (Uint8)(dR + ((sR - dR) * alpha >> 8));
+						G = (Uint8)(dG + ((sG - dG) * alpha >> 8));
+						B = (Uint8)(dB + ((sB - dB) * alpha >> 8));
 
 						*((pixel) + Rshift8) = R;
 						*((pixel) + Gshift8) = G;
@@ -864,8 +864,8 @@ int filledRectAlpha(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2
 	*/
 	alpha = color & 0x000000ff;
 	mcolor =
-		SDL_MapRGBA(dst->format, (color & 0xff000000) >> 24,
-			(color & 0x00ff0000) >> 16, (color & 0x0000ff00) >> 8, alpha);
+		SDL_MapRGBA(dst->format, (Uint8)((color & 0xff000000) >> 24),
+			(Uint8)((color & 0x00ff0000) >> 16), (Uint8)((color & 0x0000ff00) >> 8), alpha);
 
 	/*
 	* Draw 
@@ -1122,7 +1122,7 @@ int hlineColorStore(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 col
 		case 2:
 			pixellast = pixel + dx + dx;
 			for (; pixel <= pixellast; pixel += pixx) {
-				*(Uint16 *)pixel = color;
+				*(Uint16 *)pixel = (Uint16)color;
 			}
 			break;
 		case 3:
@@ -1311,7 +1311,7 @@ int hlineColor(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 			case 2:
 				pixellast = pixel + dx + dx;
 				for (; pixel <= pixellast; pixel += pixx) {
-					*(Uint16 *)pixel = color;
+					*(Uint16 *)pixel = (Uint16)color;
 				}
 				break;
 			case 3:
@@ -1355,7 +1355,7 @@ int hlineColor(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, Uint32 color)
 		/*
 		* Alpha blending blit 
 		*/
-		result = _HLineAlpha(dst, x1, x1 + dx, y, color);
+		result = _HLineAlpha(dst, x1, (Sint16)(x1 + dx), y, color);
 	}
 
 	return (result);
@@ -1504,12 +1504,12 @@ int vlineColor(SDL_Surface *dst, Sint16 x, Sint16 y1, Sint16 y2, Uint32 color)
 		switch (dst->format->BytesPerPixel) {
 			case 1:
 				for (; pixel <= pixellast; pixel += pixy) {
-					*(Uint8 *)pixel = color;
+					*(Uint8 *)pixel = (Uint8)color;
 				}
 				break;
 			case 2:
 				for (; pixel <= pixellast; pixel += pixy) {
-					*(Uint16 *)pixel = color;
+					*(Uint16 *)pixel = (Uint16)color;
 				}
 				break;
 			case 3:
@@ -2253,7 +2253,7 @@ int boxColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint3
 				pixy -= (pixx * dx);
 				for (; pixel <= pixellast; pixel += pixy) {
 					for (x = 0; x < dx; x++) {
-						*(Uint16 *)pixel = color;
+						*(Uint16 *)pixel = (Uint16)color;
 						pixel += pixx;
 					}
 				}
@@ -2450,7 +2450,7 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 		switch (dst->format->BytesPerPixel) {
 			case 1:
 				for (; x < dx; x++, pixel += pixx) {
-					*pixel = color;
+					*pixel = (Uint8)color;
 					y += dy;
 					if (y >= dx) {
 						y -= dx;
@@ -2460,7 +2460,7 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 				break;
 			case 2:
 				for (; x < dx; x++, pixel += pixx) {
-					*(Uint16 *)pixel = color;
+					*(Uint16 *)pixel = (Uint16)color;
 					y += dy;
 					if (y >= dx) {
 						y -= dx;
@@ -2512,7 +2512,7 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 			int d = ay - (ax >> 1);
 
 			while (x != x2) {
-				pixelColorNolock(dst, x, y, color);
+				pixelColorNolock(dst, (Sint16)x, (Sint16)y, color);
 				if (d > 0 || (d == 0 && sx == 1)) {
 					y += sy;
 					d -= ax;
@@ -2524,7 +2524,7 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 			int d = ax - (ay >> 1);
 
 			while (y != y2) {
-				pixelColorNolock(dst, x, y, color);
+				pixelColorNolock(dst, (Sint16)x, (Sint16)y, color);
 				if (d > 0 || ((d == 0) && (sy == 1))) {
 					x += sx;
 					d -= ay;
@@ -2533,7 +2533,7 @@ int lineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint
 				d += ax;
 			}
 		}
-		pixelColorNolock(dst, x, y, color);
+		pixelColorNolock(dst, (Sint16)x, (Sint16)y, color);
 	}
 
 	/* Unlock surface */
@@ -2658,7 +2658,7 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 			return (vlineColor(dst, x1, y1, y2, color));
 		} else {
 			if (dy > 0) {
-				return (vlineColor(dst, x1, yy0, yy0 + dy, color));
+				return (vlineColor(dst, x1, (Sint16)yy0, (Sint16)(yy0 + dy), color));
 			} else {
 				return (pixelColor(dst, x1, y1, color));
 			}
@@ -2671,7 +2671,7 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 			return (hlineColor(dst, x1, x2, y1, color));
 		} else {
 			if (dx != 0) {
-				return (hlineColor(dst, xx0, xx0 + dx, y1, color));
+				return (hlineColor(dst, (Sint16)xx0, (Sint16)(xx0 + dx), y1, color));
 			} else {
 				return (pixelColor(dst, x1, y1, color));
 			}
@@ -2757,8 +2757,8 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 			* the paired pixel. 
 			*/
 			wgt = (erracc >> intshift) & 255;
-			result |= pixelColorWeightNolock(dst, xx0, yy0, color, 255 - wgt);
-			result |= pixelColorWeightNolock(dst, x0pxdir, yy0, color, wgt);
+			result |= pixelColorWeightNolock(dst, (Sint16)xx0, (Sint16)yy0, color, 255 - wgt);
+			result |= pixelColorWeightNolock(dst, (Sint16)x0pxdir, (Sint16)yy0, color, wgt);
 		}
 
 	} else {
@@ -2795,8 +2795,8 @@ int _aalineColor(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, U
 			* the paired pixel. 
 			*/
 			wgt = (erracc >> intshift) & 255;
-			result |= pixelColorWeightNolock(dst, xx0, yy0, color, 255 - wgt);
-			result |= pixelColorWeightNolock(dst, xx0, y0p1, color, wgt);
+			result |= pixelColorWeightNolock(dst, (Sint16)xx0, (Sint16)yy0, color, 255 - wgt);
+			result |= pixelColorWeightNolock(dst, (Sint16)xx0, (Sint16)y0p1, color, wgt);
 		}
 	}
 
@@ -3594,8 +3594,8 @@ int filledCircleColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Uint32 c
 	Sint16 x1, y1, x2, y2;
 	Sint16 cx = 0;
 	Sint16 cy = rad;
-	Sint16 ocx = (Sint16)0xffff;
-	Sint16 ocy = (Sint16)0xffff;
+	Sint16 ocx = -1;
+	Sint16 ocy = -1;
 	Sint16 df = 1 - rad;
 	Sint16 d_e = 3;
 	Sint16 d_se = -2 * rad + 5;
@@ -3872,13 +3872,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (k > 0) {
 						ypk = y + k;
 						ymk = y - k;
-						result |= fastPixelColorNolock(dst, xmh, ypk, color);
-						result |= fastPixelColorNolock(dst, xph, ypk, color);
-						result |= fastPixelColorNolock(dst, xmh, ymk, color);
-						result |= fastPixelColorNolock(dst, xph, ymk, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmh, (Sint16)ypk, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xph, (Sint16)ypk, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmh, (Sint16)ymk, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xph, (Sint16)ymk, color);
 					} else {
-						result |= fastPixelColorNolock(dst, xmh, y, color);
-						result |= fastPixelColorNolock(dst, xph, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmh, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xph, y, color);
 					}
 					ok = k;
 					xpi = x + i;
@@ -3886,13 +3886,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (j > 0) {
 						ypj = y + j;
 						ymj = y - j;
-						result |= fastPixelColorNolock(dst, xmi, ypj, color);
-						result |= fastPixelColorNolock(dst, xpi, ypj, color);
-						result |= fastPixelColorNolock(dst, xmi, ymj, color);
-						result |= fastPixelColorNolock(dst, xpi, ymj, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmi, (Sint16)ypj, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpi, (Sint16)ypj, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmi, (Sint16)ymj, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpi, (Sint16)ymj, color);
 					} else {
-						result |= fastPixelColorNolock(dst, xmi, y, color);
-						result |= fastPixelColorNolock(dst, xpi, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmi, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpi, y, color);
 					}
 					oj = j;
 				}
@@ -3917,13 +3917,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (i > 0) {
 						ypi = y + i;
 						ymi = y - i;
-						result |= fastPixelColorNolock(dst, xmj, ypi, color);
-						result |= fastPixelColorNolock(dst, xpj, ypi, color);
-						result |= fastPixelColorNolock(dst, xmj, ymi, color);
-						result |= fastPixelColorNolock(dst, xpj, ymi, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmj, (Sint16)ypi, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpj, (Sint16)ypi, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmj, (Sint16)ymi, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpj, (Sint16)ymi, color);
 					} else {
-						result |= fastPixelColorNolock(dst, xmj, y, color);
-						result |= fastPixelColorNolock(dst, xpj, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmj, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpj, y, color);
 					}
 					oi = i;
 					xmk = x - k;
@@ -3931,13 +3931,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (h > 0) {
 						yph = y + h;
 						ymh = y - h;
-						result |= fastPixelColorNolock(dst, xmk, yph, color);
-						result |= fastPixelColorNolock(dst, xpk, yph, color);
-						result |= fastPixelColorNolock(dst, xmk, ymh, color);
-						result |= fastPixelColorNolock(dst, xpk, ymh, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmk, (Sint16)yph, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpk, (Sint16)yph, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmk, (Sint16)ymh, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpk, (Sint16)ymh, color);
 					} else {
-						result |= fastPixelColorNolock(dst, xmk, y, color);
-						result |= fastPixelColorNolock(dst, xpk, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xmk, y, color);
+						result |= fastPixelColorNolock(dst, (Sint16)xpk, y, color);
 					}
 					oh = h;
 				}
@@ -3966,13 +3966,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (k > 0) {
 						ypk = y + k;
 						ymk = y - k;
-						result |= pixelColorNolock(dst, xmh, ypk, color);
-						result |= pixelColorNolock(dst, xph, ypk, color);
-						result |= pixelColorNolock(dst, xmh, ymk, color);
-						result |= pixelColorNolock(dst, xph, ymk, color);
+						result |= pixelColorNolock(dst, (Sint16)xmh, (Sint16)ypk, color);
+						result |= pixelColorNolock(dst, (Sint16)xph, (Sint16)ypk, color);
+						result |= pixelColorNolock(dst, (Sint16)xmh, (Sint16)ymk, color);
+						result |= pixelColorNolock(dst, (Sint16)xph, (Sint16)ymk, color);
 					} else {
-						result |= pixelColorNolock(dst, xmh, y, color);
-						result |= pixelColorNolock(dst, xph, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xmh, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xph, y, color);
 					}
 					ok = k;
 					xpi = x + i;
@@ -3980,13 +3980,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (j > 0) {
 						ypj = y + j;
 						ymj = y - j;
-						result |= pixelColorNolock(dst, xmi, ypj, color);
-						result |= pixelColorNolock(dst, xpi, ypj, color);
-						result |= pixelColorNolock(dst, xmi, ymj, color);
-						result |= pixelColor(dst, xpi, ymj, color);
+						result |= pixelColorNolock(dst, (Sint16)xmi, (Sint16)ypj, color);
+						result |= pixelColorNolock(dst, (Sint16)xpi, (Sint16)ypj, color);
+						result |= pixelColorNolock(dst, (Sint16)xmi, (Sint16)ymj, color);
+						result |= pixelColor(dst, (Sint16)xpi, (Sint16)ymj, color);
 					} else {
-						result |= pixelColorNolock(dst, xmi, y, color);
-						result |= pixelColorNolock(dst, xpi, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xmi, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xpi, y, color);
 					}
 					oj = j;
 				}
@@ -4011,13 +4011,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (i > 0) {
 						ypi = y + i;
 						ymi = y - i;
-						result |= pixelColorNolock(dst, xmj, ypi, color);
-						result |= pixelColorNolock(dst, xpj, ypi, color);
-						result |= pixelColorNolock(dst, xmj, ymi, color);
-						result |= pixelColorNolock(dst, xpj, ymi, color);
+						result |= pixelColorNolock(dst, (Sint16)xmj, (Sint16)ypi, color);
+						result |= pixelColorNolock(dst, (Sint16)xpj, (Sint16)ypi, color);
+						result |= pixelColorNolock(dst, (Sint16)xmj, (Sint16)ymi, color);
+						result |= pixelColorNolock(dst, (Sint16)xpj, (Sint16)ymi, color);
 					} else {
-						result |= pixelColorNolock(dst, xmj, y, color);
-						result |= pixelColorNolock(dst, xpj, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xmj, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xpj, y, color);
 					}
 					oi = i;
 					xmk = x - k;
@@ -4025,13 +4025,13 @@ int ellipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 ry, Uin
 					if (h > 0) {
 						yph = y + h;
 						ymh = y - h;
-						result |= pixelColorNolock(dst, xmk, yph, color);
-						result |= pixelColorNolock(dst, xpk, yph, color);
-						result |= pixelColorNolock(dst, xmk, ymh, color);
-						result |= pixelColorNolock(dst, xpk, ymh, color);
+						result |= pixelColorNolock(dst, (Sint16)xmk, (Sint16)yph, color);
+						result |= pixelColorNolock(dst, (Sint16)xpk, (Sint16)yph, color);
+						result |= pixelColorNolock(dst, (Sint16)xmk, (Sint16)ymh, color);
+						result |= pixelColorNolock(dst, (Sint16)xpk, (Sint16)ymh, color);
 					} else {
-						result |= pixelColorNolock(dst, xmk, y, color);
-						result |= pixelColorNolock(dst, xpk, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xmk, y, color);
+						result |= pixelColorNolock(dst, (Sint16)xpk, y, color);
 					}
 					oh = h;
 				}
@@ -4462,10 +4462,10 @@ int filledEllipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 				xph = x + h;
 				xmh = x - h;
 				if (k > 0) {
-					result |= hlineColor(dst, xmh, xph, y + k, color);
-					result |= hlineColor(dst, xmh, xph, y - k, color);
+					result |= hlineColor(dst, (Sint16)xmh, (Sint16)xph, (Sint16)(y + k), color);
+					result |= hlineColor(dst, (Sint16)xmh, (Sint16)xph, (Sint16)(y - k), color);
 				} else {
-					result |= hlineColor(dst, xmh, xph, y, color);
+					result |= hlineColor(dst, (Sint16)xmh, (Sint16)xph, y, color);
 				}
 				ok = k;
 			}
@@ -4473,10 +4473,10 @@ int filledEllipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 				xmi = x - i;
 				xpi = x + i;
 				if (j > 0) {
-					result |= hlineColor(dst, xmi, xpi, y + j, color);
-					result |= hlineColor(dst, xmi, xpi, y - j, color);
+					result |= hlineColor(dst, (Sint16)xmi, (Sint16)xpi, (Sint16)(y + j), color);
+					result |= hlineColor(dst, (Sint16)xmi, (Sint16)xpi, (Sint16)(y - j), color);
 				} else {
-					result |= hlineColor(dst, xmi, xpi, y, color);
+					result |= hlineColor(dst, (Sint16)xmi, (Sint16)xpi, y, color);
 				}
 				oj = j;
 			}
@@ -4499,10 +4499,10 @@ int filledEllipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 				xmj = x - j;
 				xpj = x + j;
 				if (i > 0) {
-					result |= hlineColor(dst, xmj, xpj, y + i, color);
-					result |= hlineColor(dst, xmj, xpj, y - i, color);
+					result |= hlineColor(dst, (Sint16)xmj, (Sint16)xpj, (Sint16)(y + i), color);
+					result |= hlineColor(dst, (Sint16)xmj, (Sint16)xpj, (Sint16)(y - i), color);
 				} else {
-					result |= hlineColor(dst, xmj, xpj, y, color);
+					result |= hlineColor(dst, (Sint16)xmj, (Sint16)xpj, y, color);
 				}
 				oi = i;
 			}
@@ -4510,10 +4510,10 @@ int filledEllipseColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rx, Sint16 r
 				xmk = x - k;
 				xpk = x + k;
 				if (h > 0) {
-					result |= hlineColor(dst, xmk, xpk, y + h, color);
-					result |= hlineColor(dst, xmk, xpk, y - h, color);
+					result |= hlineColor(dst, (Sint16)xmk, (Sint16)xpk, (Sint16)(y + h), color);
+					result |= hlineColor(dst, (Sint16)xmk, (Sint16)xpk, (Sint16)(y - h), color);
 				} else {
-					result |= hlineColor(dst, xmk, xpk, y, color);
+					result |= hlineColor(dst, (Sint16)xmk, (Sint16)xpk, y, color);
 				}
 				oh = h;
 			}
@@ -4675,8 +4675,8 @@ int _pieColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Si
 
 	/* First vertex */
 	angle = start_angle;
-	vx[1] = x + (int)(dr * cos(angle));
-	vy[1] = y + (int)(dr * sin(angle));
+	vx[1] = (Sint16)(x + (int)(dr * cos(angle)));
+	vy[1] = (Sint16)(y + (int)(dr * sin(angle)));
 
 	if (numpoints < 3) {
 		result = lineColor(dst, vx[0], vy[0], vx[1], vy[1], color);
@@ -4690,8 +4690,8 @@ int _pieColor(SDL_Surface *dst, Sint16 x, Sint16 y, Sint16 rad, Sint16 start, Si
 			if (angle > end_angle) {
 				angle = end_angle;
 			}
-			vx[i] = x + (int)(dr * cos(angle));
-			vy[i] = y + (int)(dr * sin(angle));
+			vx[i] = (Sint16)(x + (int)(dr * cos(angle)));
+			vy[i] = (Sint16)(y + (int)(dr * sin(angle)));
 			i++;
 		}
 
@@ -5596,8 +5596,8 @@ int _HLineTextured(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, SDL_Surface
 	}
 
 	// setup the source rectangle; we are only drawing one horizontal line
-	source_rect.y = texture_y_start;
-	source_rect.x = texture_x_walker;
+	source_rect.y = (Sint16)texture_y_start;
+	source_rect.x = (Sint16)texture_x_walker;
 	source_rect.h = 1;
 
 	// we will draw to the current y
@@ -5607,14 +5607,14 @@ int _HLineTextured(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, SDL_Surface
 	// draw it all at once
 	if (w <= texture->w - texture_x_walker) {
 		source_rect.w = w;
-		source_rect.x = texture_x_walker;
+		source_rect.x = (Sint16)texture_x_walker;
 		dst_rect.x = x1;
 		result = SDL_BlitSurface(texture, &source_rect, dst, &dst_rect);
 	} else { // we need to draw multiple times
 		// draw the first segment
 		pixels_written = texture->w - texture_x_walker;
-		source_rect.w = pixels_written;
-		source_rect.x = texture_x_walker;
+		source_rect.w = (Uint16)pixels_written;
+		source_rect.x = (Sint16)texture_x_walker;
 		dst_rect.x = x1;
 		result |= SDL_BlitSurface(texture, &source_rect, dst, &dst_rect);
 		write_width = texture->w;
@@ -5626,8 +5626,8 @@ int _HLineTextured(SDL_Surface *dst, Sint16 x1, Sint16 x2, Sint16 y, SDL_Surface
 			if (write_width >= w - pixels_written) {
 				write_width = w - pixels_written;
 			}
-			source_rect.w = write_width;
-			dst_rect.x = x1 + pixels_written;
+			source_rect.w = (Uint16)write_width;
+			dst_rect.x = (Sint16)(x1 + pixels_written);
 			result |= SDL_BlitSurface(texture, &source_rect, dst, &dst_rect);
 			pixels_written += write_width;
 		}
@@ -5962,7 +5962,7 @@ int characterColor(SDL_Surface *dst, Sint16 x, Sint16 y, char c, Uint32 color)
 	*/
 
 	left = dst->clip_rect.x;
-	x2 = x + charWidthLocal;
+	x2 = (Sint16)(x + charWidthLocal);
 	if (x2 < left) {
 		return (0);
 	}
@@ -5972,7 +5972,7 @@ int characterColor(SDL_Surface *dst, Sint16 x, Sint16 y, char c, Uint32 color)
 		return (0);
 	}
 	top = dst->clip_rect.y;
-	y2 = y + charHeightLocal;
+	y2 = (Sint16)(y + charHeightLocal);
 	if (y2 < top) {
 		return (0);
 	}
@@ -5987,16 +5987,16 @@ int characterColor(SDL_Surface *dst, Sint16 x, Sint16 y, char c, Uint32 color)
 	*/
 	srect.x = 0;
 	srect.y = 0;
-	srect.w = charWidthLocal;
-	srect.h = charHeightLocal;
+	srect.w = (Uint16)charWidthLocal;
+	srect.h = (Uint16)charHeightLocal;
 
 	/*
 	* Setup destination rectangle
 	*/
 	drect.x = x;
 	drect.y = y;
-	drect.w = charWidthLocal;
-	drect.h = charHeightLocal;
+	drect.w = (Uint16)charWidthLocal;
+	drect.h = (Uint16)charHeightLocal;
 
 	/* Character index in cache */
 	ci = (unsigned char)c;
@@ -6146,16 +6146,16 @@ int stringColor(SDL_Surface *dst, Sint16 x, Sint16 y, const char *s, Uint32 colo
 		result |= characterColor(dst, curx, cury, *curchar, color);
 		switch (charRotation) {
 			case 0:
-				curx += charWidthLocal;
+				curx = (Sint16)(curx + charWidthLocal);
 				break;
 			case 2:
-				curx -= charWidthLocal;
+				curx = (Sint16)(curx - charWidthLocal);
 				break;
 			case 1:
-				cury += charHeightLocal;
+				cury = (Sint16)(cury + charHeightLocal);
 				break;
 			case 3:
-				cury -= charHeightLocal;
+				cury = (Sint16)(cury - charHeightLocal);
 				break;
 			default:
 				break;
@@ -6448,18 +6448,18 @@ int _bresenhamIterate(SDL_gfxBresenhamIterator *b)
 
 	while (b->error >= 0) {
 		if (b->swapdir) {
-			b->x += b->s1;
+			b->x = (Sint16)(b->x + b->s1);
 		} else {
-			b->y += b->s2;
+			b->y = (Sint16)(b->y + b->s2);
 		}
 
 		b->error -= b->dx;
 	}
 
 	if (b->swapdir) {
-		b->y += b->s2;
+		b->y = (Sint16)(b->y + b->s2);
 	} else {
-		b->x += b->s1;
+		b->x = (Sint16)(b->x + b->s1);
 	}
 
 	b->error += b->dy;
@@ -6591,14 +6591,14 @@ void _murphyIteration(SDL_gfxMurphyIterator *m, Uint8 miter,
 				ftmp2 = ml2by;
 				ml2bx = ml2x;
 				ml2by = ml2y;
-				ml2x = ftmp1;
-				ml2y = ftmp2;
+				ml2x = (Uint16)ftmp1;
+				ml2y = (Uint16)ftmp2;
 				ftmp1 = ml1bx;
 				ftmp2 = ml1by;
 				ml1bx = ml1x;
 				ml1by = ml1y;
-				ml1x = ftmp1;
-				ml1y = ftmp2;
+				ml1x = (Uint16)ftmp1;
+				ml1y = (Uint16)ftmp2;
 			}
 
 			/*
@@ -6641,7 +6641,7 @@ void _murphyIteration(SDL_gfxMurphyIterator *m, Uint8 miter,
 			py[1] = m2y;
 			py[2] = ml1by;
 			py[3] = ml2by;
-			polygonColor(m->dst, px, py, 4, m->color);
+			polygonColor(m->dst, (const Sint16 *)px, (const Sint16 *)py, 4, m->color);
 		}
 	}
 

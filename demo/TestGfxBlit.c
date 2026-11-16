@@ -67,7 +67,7 @@ void ClearScreen(SDL_Surface *screen)
 }
 
 
-void Draw(SDL_Surface *screen)
+int Draw(SDL_Surface *screen)
 {
 	int rate, x, y, s;
 	SDL_Rect dest, clip;
@@ -97,10 +97,10 @@ void Draw(SDL_Surface *screen)
 	s = 64;
 	texture_image = SDL_DisplayFormatAlpha(SDL_CreateRGBSurface(SDL_SWSURFACE, s, s, 32, rmask, gmask, bmask, amask));
 	/* Add some color */
-	boxRGBA(texture_image, 0, 0, s / 2, s / 2, 255, 0, 0, 255);
-	boxRGBA(texture_image, s / 2, 0, s, s / 2, 0, 255, 0, 255);
-	boxRGBA(texture_image, 0, s / 2, s / 2, s, 0, 0, 255, 255);
-	boxRGBA(texture_image, s / 2, s / 2, s, s, 255, 255, 255, 255);
+	boxRGBA(texture_image, 0, 0, (Sint16)(s / 2), (Sint16)(s / 2), 255, 0, 0, 255);
+	boxRGBA(texture_image, (Sint16)(s / 2), 0, (Sint16)s, (Sint16)(s / 2), 0, 255, 0, 255);
+	boxRGBA(texture_image, 0, (Sint16)(s / 2), (Sint16)(s / 2), (Sint16)s, 0, 0, 255, 255);
+	boxRGBA(texture_image, (Sint16)(s / 2), (Sint16)(s / 2), (Sint16)s, (Sint16)s, 255, 255, 255, 255);
 	/* Make 75%-transparent */
 	SDL_gfxSetAlpha(texture_image, 96);
 	/* Set alpha channel use to per-pixel blending */
@@ -121,8 +121,8 @@ void Draw(SDL_Surface *screen)
 	SDL_SetAlpha(texture_target2, SDL_SRCALPHA, 255);
 
 	/* Define clipping region for left box */
-	clip.x = width_half - 256 - 10;
-	clip.y = height_half - 256 / 2;
+	clip.x = (Sint16)(width_half - 256 - 10);
+	clip.y = (Sint16)(height_half - 256 / 2);
 	clip.w = 256;
 	clip.h = 256;
 
@@ -147,44 +147,44 @@ void Draw(SDL_Surface *screen)
 		y = (rand() % (256 + 2 * s)) - s;
 
 		/* Same for comparison texture */
-		dest.x = x;
-		dest.y = y;
-		dest.w = texture_image->w;
-		dest.h = texture_image->h;
+		dest.x = (Sint16)x;
+		dest.y = (Sint16)y;
+		dest.w = (Uint16)texture_image->w;
+		dest.h = (Uint16)texture_image->h;
 		SDL_BlitSurface(texture_image, NULL, texture_target1, &dest);
 
 		/* Blit image into the target using custom Blit function. */
-		dest.x = x;
-		dest.y = y;
-		dest.w = texture_image->w;
-		dest.h = texture_image->h;
+		dest.x = (Sint16)x;
+		dest.y = (Sint16)y;
+		dest.w = (Uint16)texture_image->w;
+		dest.h = (Uint16)texture_image->h;
 		SDL_gfxBlitRGBA(texture_image, NULL, texture_target2, &dest);
 
 		/* Draw comparison target on screen (left) */
-		dest.x = width_half - 256 - 10;
-		dest.y = height_half - 256 / 2;
+		dest.x = (Sint16)(width_half - 256 - 10);
+		dest.y = (Sint16)(height_half - 256 / 2);
 		dest.w = 256;
 		dest.h = 256;
 		SDL_BlitSurface(texture_target1, NULL, screen, &dest);
 
 		/* Draw combiner target on screen (right) */
-		dest.x = width_half + 10;
-		dest.y = height_half - 256 / 2;
+		dest.x = (Sint16)(width_half + 10);
+		dest.y = (Sint16)(height_half - 256 / 2);
 		dest.w = 256;
 		dest.h = 256;
 		SDL_BlitSurface(texture_target2, NULL, screen, &dest);
 
 		/* Draw some frames with titles */
-		rectangleColor(screen, width_half - 256 - 10 - 1, height_half - 256 / 2 - 1, width_half - 256 - 10 - 1 + 257, height_half - 256 / 2 - 1 + 257, text_color);
-		rectangleColor(screen, width_half + 10 - 1, height_half - 256 / 2 - 1, width_half + 10 - 1 + 257, height_half - 256 / 2 - 1 + 257, text_color);
-		stringColor(screen, width_half - 256 - 10 - 1, height_half - 256 / 2 - 1 - 36, "     SDL Standard Blitter     ", text_color);
-		stringColor(screen, width_half - 256 - 10 - 1, height_half - 256 / 2 - 1 - 24, "Image    --sdlBlit-->  Target1", text_color);
-		stringColor(screen, width_half - 256 - 10 - 1, height_half - 256 / 2 - 1 - 12, "Target1  --sdlBlit-->  Screen", text_color);
-		stringColor(screen, width_half + 10 - 1, height_half - 256 / 2 - 1 - 36, " SDL_gfx Compositing Blitter", text_color);
-		stringColor(screen, width_half + 10 - 1, height_half - 256 / 2 - 1 - 24, "Image    --gfxBlit-->  Target2", text_color);
-		stringColor(screen, width_half + 10 - 1, height_half - 256 / 2 - 1 - 12, "Target2  --sdlBlit-->  Screen", text_color);
+		rectangleColor(screen, (Sint16)(width_half - 256 - 10 - 1), (Sint16)(height_half - 256 / 2 - 1), (Sint16)(width_half - 256 - 10 - 1 + 257), (Sint16)(height_half - 256 / 2 - 1 + 257), text_color);
+		rectangleColor(screen, (Sint16)(width_half + 10 - 1), (Sint16)(height_half - 256 / 2 - 1), (Sint16)(width_half + 10 - 1 + 257), (Sint16)(height_half - 256 / 2 - 1 + 257), text_color);
+		stringColor(screen, (Sint16)(width_half - 256 - 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 36), "     SDL Standard Blitter     ", text_color);
+		stringColor(screen, (Sint16)(width_half - 256 - 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 24), "Image    --sdlBlit-->  Target1", text_color);
+		stringColor(screen, (Sint16)(width_half - 256 - 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 12), "Target1  --sdlBlit-->  Screen", text_color);
+		stringColor(screen, (Sint16)(width_half + 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 36), " SDL_gfx Compositing Blitter", text_color);
+		stringColor(screen, (Sint16)(width_half + 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 24), "Image    --gfxBlit-->  Target2", text_color);
+		stringColor(screen, (Sint16)(width_half + 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 12), "Target2  --sdlBlit-->  Screen", text_color);
 
-		stringColor(screen, width_half - 256 - 10 - 1, height_half - 256 / 2 - 1 - 60, "gfxBlitRGBA Demo: Target1/2 A=64 (25%), Image A=96 (37%)", text_color);
+		stringColor(screen, (Sint16)(width_half - 256 - 10 - 1), (Sint16)(height_half - 256 / 2 - 1 - 60), "gfxBlitRGBA Demo: Target1/2 A=64 (25%), Image A=96 (37%)", text_color);
 
 		/* Display by flipping screens */
 		SDL_Flip(screen);
@@ -289,8 +289,6 @@ int main(int argc, char *argv[])
 	/* Set the window manager title bar */
 	SDL_WM_SetCaption("gfxBlitRGBA", "gfxBlitRGBA");
 
-	/* Do all the drawing work */
-	Draw(screen);
-
-	return (0);
+	/* Do all the drawing work; Draw() does not return, the program ends via exit() in HandleEvent() */
+	return (Draw(screen));
 }

@@ -64,10 +64,10 @@ void ShrinkPicture(SDL_Surface *screen, SDL_Surface *picture)
 
 			ClearScreen(screen);
 			if ((shrink_picture = shrinkSurface(picture, factorx, factory)) != NULL) {
-				dest.x = (screen->w - shrink_picture->w) / 2;
-				dest.y = (screen->h - shrink_picture->h) / 2;
-				dest.w = shrink_picture->w;
-				dest.h = shrink_picture->h;
+				dest.x = (Sint16)((screen->w - shrink_picture->w) / 2);
+				dest.y = (Sint16)((screen->h - shrink_picture->h) / 2);
+				dest.w = (Uint16)shrink_picture->w;
+				dest.h = (Uint16)shrink_picture->h;
 				if (SDL_BlitSurface(shrink_picture, NULL, screen, &dest) < 0) {
 					fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 					break;

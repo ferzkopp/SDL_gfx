@@ -76,7 +76,7 @@ int main(int argc, char *argv[])
 	while (argc > 1) {
 		--argc;
 		if (strcmp(argv[argc - 1], "-bpp") == 0) {
-			video_bpp = atoi(argv[argc]);
+			video_bpp = (Uint8)atoi(argv[argc]);
 			--argc;
 		} else if (strcmp(argv[argc], "-hw") == 0) {
 			videoflags |= SDL_HWSURFACE;
@@ -106,7 +106,7 @@ int main(int argc, char *argv[])
 
 	/* Draw some white stripes as background */
 	for (y = 0; y < 400; y += 20) {
-		boxRGBA(SDL_GetVideoSurface(), 0, y + 10, 400, y + 20, 255, 255, 255, 255);
+		boxRGBA(SDL_GetVideoSurface(), 0, (Sint16)(y + 10), 400, (Sint16)(y + 20), 255, 255, 255, 255);
 	}
 
 	/* Solid color test */

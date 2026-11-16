@@ -119,7 +119,7 @@ void InitRandomPoints()
 
 		/* X-position dependent Alpha */
 		af = ((float)rx1[i] / (float)(WIDTH / 2));
-		ra[i] = (int)(255.0 * af);
+		ra[i] = (char)(int)(255.0 * af);
 	}
 }
 
@@ -130,20 +130,20 @@ void InitRandomPoints()
 void SetClip(SDL_Surface *screen, int x1, int y1, int x2, int y2)
 {
 	SDL_Rect clip;
-	clip.x = x1 + BORDER;
-	clip.y = y1 + BORDER;
-	clip.w = x2 - x1 - 2 * BORDER;
-	clip.h = y2 - y1 - 2 * BORDER;
+	clip.x = (Sint16)(x1 + BORDER);
+	clip.y = (Sint16)(y1 + BORDER);
+	clip.w = (Uint16)(x2 - x1 - 2 * BORDER);
+	clip.h = (Uint16)(y2 - y1 - 2 * BORDER);
 	SDL_SetClipRect(screen, &clip);
 }
 
 void SetClipNoBorder(SDL_Surface *screen, int x1, int y1, int x2, int y2)
 {
 	SDL_Rect clip;
-	clip.x = x1;
-	clip.y = y1;
-	clip.w = x2 - x1;
-	clip.h = y2 - y1;
+	clip.x = (Sint16)x1;
+	clip.y = (Sint16)y1;
+	clip.w = (Uint16)(x2 - x1);
+	clip.h = (Uint16)(y2 - y1);
 	SDL_SetClipRect(screen, &clip);
 }
 
@@ -173,7 +173,7 @@ void ClearScreen(SDL_Surface *screen, char *title)
 		fy = 0.0;
 		for (y = (HEIGHT - 40) / 2 + 60; y < HEIGHT; y++) {
 			fxy = 1.0f - fx * fy;
-			pixelRGBA(screen, x, y, (int)(128.0 * fx * fx), (int)(128.0 * fxy * fxy), (int)(128.0 * fy * fy), 255);
+			pixelRGBA(screen, (Sint16)x, (Sint16)y, (Uint8)(int)(128.0 * fx * fx), (Uint8)(int)(128.0 * fxy * fxy), (Uint8)(int)(128.0 * fy * fy), 255);
 			fy += stepy;
 		}
 		fx += stepx;
@@ -1161,30 +1161,30 @@ void TestThickLineAccuracy(SDL_Surface *screen)
 	cx = WIDTH / 4;
 	cy = 60 + (HEIGHT - 80) / 4;
 	for (i = 0; i < NUM_RANDOM; i += 10) {
-		thickLineRGBA(screen, cx, cy, rx1[i], ry1[i], lw[i], rr[i], rg[i], rb[i], 255);
+		thickLineRGBA(screen, (Sint16)cx, (Sint16)cy, rx1[i], ry1[i], lw[i], rr[i], rg[i], rb[i], 255);
 		pixelRGBA(screen, rx1[i], ry1[i], 255, 255, 255, 255);
 	}
-	pixelRGBA(screen, cx, cy, 255, 255, 255, 255);
+	pixelRGBA(screen, (Sint16)cx, (Sint16)cy, 255, 255, 255, 255);
 
 	/* Draw A=various */
 	SetClip(screen, WIDTH / 2, 60, WIDTH, 60 + (HEIGHT - 80) / 2);
 	cx = WIDTH / 2 + WIDTH / 4;
 	cy = 60 + (HEIGHT - 80) / 4;
 	for (i = 0; i < NUM_RANDOM; i += 10) {
-		thickLineRGBA(screen, cx, cy, rx2[i], ry1[i], lw[i], rr[i], rg[i], rb[i], ra[i]);
+		thickLineRGBA(screen, (Sint16)cx, (Sint16)cy, rx2[i], ry1[i], lw[i], rr[i], rg[i], rb[i], ra[i]);
 		pixelRGBA(screen, rx2[i], ry1[i], 255, 255, 255, 255);
 	}
-	pixelRGBA(screen, cx, cy, 255, 255, 255, 255);
+	pixelRGBA(screen, (Sint16)cx, (Sint16)cy, 255, 255, 255, 255);
 
 	/* Draw A=various */
 	SetClip(screen, WIDTH / 2, 80 + (HEIGHT - 80) / 2, WIDTH, HEIGHT);
 	cx = WIDTH / 2 + WIDTH / 4;
 	cy = 80 + (HEIGHT - 80) / 2 + (HEIGHT - 80) / 4;
 	for (i = 0; i < NUM_RANDOM; i += 10) {
-		thickLineRGBA(screen, cx, cy, rx2[i], ry2[i], lw[i], rr[i], rg[i], rb[i], ra[i]);
+		thickLineRGBA(screen, (Sint16)cx, (Sint16)cy, rx2[i], ry2[i], lw[i], rr[i], rg[i], rb[i], ra[i]);
 		pixelRGBA(screen, rx2[i], ry2[i], 255, 255, 255, 255);
 	}
-	pixelRGBA(screen, cx, cy, 255, 255, 255, 255);
+	pixelRGBA(screen, (Sint16)cx, (Sint16)cy, 255, 255, 255, 255);
 
 	/* Draw Colortest */
 	SetClip(screen, 0, 80 + (HEIGHT - 80) / 2, WIDTH / 2, HEIGHT);
@@ -1204,10 +1204,10 @@ void TestThickLineAccuracy(SDL_Surface *screen)
 			g = 0;
 			b = 255;
 		}
-		thickLineRGBA(screen, cx, cy, rx1[i], ry2[i], lw[i], r, g, b, 255);
+		thickLineRGBA(screen, (Sint16)cx, (Sint16)cy, rx1[i], ry2[i], lw[i], r, g, b, 255);
 		pixelRGBA(screen, rx1[i], ry2[i], 255, 255, 255, 255);
 	}
-	pixelRGBA(screen, cx, cy, 255, 255, 255, 255);
+	pixelRGBA(screen, (Sint16)cx, (Sint16)cy, 255, 255, 255, 255);
 }
 
 void TestCircle(SDL_Surface *screen)
@@ -3005,7 +3005,7 @@ int main(int argc, char *argv[])
 	while (argc > 1) {
 		--argc;
 		if (strcmp(argv[argc - 1], "-bpp") == 0) {
-			video_bpp = atoi(argv[argc]);
+			video_bpp = (Uint8)atoi(argv[argc]);
 			--argc;
 		} else if (strcmp(argv[argc], "-hw") == 0) {
 			videoflags |= SDL_HWSURFACE;

@@ -59,7 +59,7 @@ void ClearScreen(SDL_Surface *screen)
 	}
 }
 
-void Draw(SDL_Surface *screen)
+int Draw(SDL_Surface *screen)
 {
 	int i, rate, x, y, dx, dy, r, g, b;
 	Uint32 time_passed = 0;
@@ -118,8 +118,8 @@ void Draw(SDL_Surface *screen)
 		if ((y < 0) || (y > screen->h)) { dy = -dy; }
 
 		/* Draw */
-		filledCircleRGBA(screen, x, y, 30, r, g, b, 255);
-		circleRGBA(screen, x, y, 30, 255, 255, 255, 255);
+		filledCircleRGBA(screen, (Sint16)x, (Sint16)y, 30, (Uint8)r, (Uint8)g, (Uint8)b, 255);
+		circleRGBA(screen, (Sint16)x, (Sint16)y, 30, 255, 255, 255, 255);
 
 		/* Display by flipping screens */
 		SDL_Flip(screen);
@@ -154,7 +154,7 @@ int main(int argc, char *argv[])
 	while (argc > 1) {
 		--argc;
 		if (strcmp(argv[argc - 1], "-bpp") == 0) {
-			video_bpp = atoi(argv[argc]);
+			video_bpp = (Uint8)atoi(argv[argc]);
 			--argc;
 		} else if (strcmp(argv[argc], "-hw") == 0) {
 			videoflags |= SDL_HWSURFACE;
@@ -185,8 +185,6 @@ int main(int argc, char *argv[])
 	/* Set title for window */
 	SDL_WM_SetCaption(title, title);
 
-	/* Do all the drawing work */
-	Draw(screen);
-
-	return (0);
+	/* Do all the drawing work; Draw() does not return, the program ends via exit() in HandleEvent() */
+	return (Draw(screen));
 }

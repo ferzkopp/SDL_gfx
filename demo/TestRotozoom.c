@@ -90,7 +90,7 @@ void RotatePicture(SDL_Surface *screen, SDL_Surface *picture, int rotate, int fl
 	SDL_Surface *rotozoom_picture;
 	SDL_Rect dest;
 	int framecount, framemax, frameinc;
-	double angle, zoomf, zoomfx, zoomfy;
+	double angle, zoomf, zoomfx = 0.0, zoomfy = 0.0;
 
 	printf("%s\n", messageText);
 
@@ -124,16 +124,16 @@ void RotatePicture(SDL_Surface *screen, SDL_Surface *picture, int rotate, int fl
 			if ((rotozoom_picture = rotozoomSurfaceXY(picture, angle, zoomfx, zoomfy, smooth)) != NULL) {
 				switch (position) {
 					case POSITION_CENTER:
-						dest.x = (screen->w - rotozoom_picture->w) / 2;
-						dest.y = (screen->h - rotozoom_picture->h) / 2;
+						dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+						dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
 						break;
 					case POSITION_BOTTOMRIGHT:
-						dest.x = (screen->w / 2) - rotozoom_picture->w;
-						dest.y = (screen->h / 2) - rotozoom_picture->h;
+						dest.x = (Sint16)((screen->w / 2) - rotozoom_picture->w);
+						dest.y = (Sint16)((screen->h / 2) - rotozoom_picture->h);
 						break;
 				}
-				dest.w = rotozoom_picture->w;
-				dest.h = rotozoom_picture->h;
+				dest.w = (Uint16)rotozoom_picture->w;
+				dest.h = (Uint16)rotozoom_picture->h;
 				if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 					fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 					break;
@@ -148,16 +148,16 @@ void RotatePicture(SDL_Surface *screen, SDL_Surface *picture, int rotate, int fl
 			if ((rotozoom_picture = rotozoomSurface(picture, angle, zoomf, smooth)) != NULL) {
 				switch (position) {
 					case POSITION_CENTER:
-						dest.x = (screen->w - rotozoom_picture->w) / 2;
-						dest.y = (screen->h - rotozoom_picture->h) / 2;
+						dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+						dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
 						break;
 					case POSITION_BOTTOMRIGHT:
-						dest.x = (screen->w / 2) - rotozoom_picture->w;
-						dest.y = (screen->h / 2) - rotozoom_picture->h;
+						dest.x = (Sint16)((screen->w / 2) - rotozoom_picture->w);
+						dest.y = (Sint16)((screen->h / 2) - rotozoom_picture->h);
 						break;
 				}
-				dest.w = rotozoom_picture->w;
-				dest.h = rotozoom_picture->h;
+				dest.w = (Uint16)rotozoom_picture->w;
+				dest.h = (Uint16)rotozoom_picture->h;
 				if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 					fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 					break;
@@ -183,10 +183,10 @@ void RotatePicture(SDL_Surface *screen, SDL_Surface *picture, int rotate, int fl
 		ClearScreen(screen);
 		if (flip) {
 			if ((rotozoom_picture = rotozoomSurfaceXY(picture, 0.01, zoomfx, zoomfy, smooth)) != NULL) {
-				dest.x = (screen->w - rotozoom_picture->w) / 2;
-				dest.y = (screen->h - rotozoom_picture->h) / 2;
-				dest.w = rotozoom_picture->w;
-				dest.h = rotozoom_picture->h;
+				dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+				dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
+				dest.w = (Uint16)rotozoom_picture->w;
+				dest.h = (Uint16)rotozoom_picture->h;
 				if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 					fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 					return;
@@ -195,10 +195,10 @@ void RotatePicture(SDL_Surface *screen, SDL_Surface *picture, int rotate, int fl
 			}
 		} else {
 			if ((rotozoom_picture = rotozoomSurface(picture, 0.01, zoomf, smooth)) != NULL) {
-				dest.x = (screen->w - rotozoom_picture->w) / 2;
-				dest.y = (screen->h - rotozoom_picture->h) / 2;
-				dest.w = rotozoom_picture->w;
-				dest.h = rotozoom_picture->h;
+				dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+				dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
+				dest.w = (Uint16)rotozoom_picture->w;
+				dest.h = (Uint16)rotozoom_picture->h;
 				if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 					fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 					return;
@@ -245,10 +245,10 @@ void ZoomPicture(SDL_Surface *screen, SDL_Surface *picture, int smooth)
 			printf("  Frame: %i   Zoom: x=%.2f y=%.2f\n", framecount, zoomxf, zoomyf);
 		}
 		if ((rotozoom_picture = zoomSurface(picture, zoomxf, zoomyf, smooth)) != NULL) {
-			dest.x = (screen->w - rotozoom_picture->w) / 2;
-			dest.y = (screen->h - rotozoom_picture->h) / 2;
-			dest.w = rotozoom_picture->w;
-			dest.h = rotozoom_picture->h;
+			dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+			dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
+			dest.w = (Uint16)rotozoom_picture->w;
+			dest.h = (Uint16)rotozoom_picture->h;
 			if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 				fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 				break;
@@ -289,10 +289,10 @@ void RotatePicture90Degrees(SDL_Surface *screen, SDL_Surface *picture)
 		ClearScreen(screen);
 		printf("  Frame: %i   Rotate90: %i clockwise turns\n", framecount, numClockwiseTurns + 4);
 		if ((rotozoom_picture = rotateSurface90Degrees(picture, numClockwiseTurns)) != NULL) {
-			dest.x = (screen->w - rotozoom_picture->w) / 2;
-			dest.y = (screen->h - rotozoom_picture->h) / 2;
-			dest.w = rotozoom_picture->w;
-			dest.h = rotozoom_picture->h;
+			dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+			dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
+			dest.w = (Uint16)rotozoom_picture->w;
+			dest.h = (Uint16)rotozoom_picture->h;
 			if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 				fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 				break;
@@ -337,10 +337,10 @@ void CustomTest(SDL_Surface *screen, SDL_Surface *picture, double a, double x, d
 	HandleEvent();
 	ClearScreen(screen);
 	if ((rotozoom_picture = rotozoomSurfaceXY(picture, a, x, y, smooth)) != NULL) {
-		dest.x = (screen->w - rotozoom_picture->w) / 2;
-		dest.y = (screen->h - rotozoom_picture->h) / 2;
-		dest.w = rotozoom_picture->w;
-		dest.h = rotozoom_picture->h;
+		dest.x = (Sint16)((screen->w - rotozoom_picture->w) / 2);
+		dest.y = (Sint16)((screen->h - rotozoom_picture->h) / 2);
+		dest.w = (Uint16)rotozoom_picture->w;
+		dest.h = (Uint16)rotozoom_picture->h;
 		if (SDL_BlitSurface(rotozoom_picture, NULL, screen, &dest) < 0) {
 			fprintf(stderr, "Blit failed: %s\n", SDL_GetError());
 			return;
@@ -385,27 +385,27 @@ void AccuracyTest1(SDL_Surface *screen)
 
 		r.x = 0;
 		r.y = 0;
-		r.w = halfsize;
-		r.h = halfsize;
+		r.w = (Uint16)halfsize;
+		r.h = (Uint16)halfsize;
 		SDL_FillRect(testx1, &r, 0x339933);
 
-		r.x = halfsize;
-		r.y = halfsize;
+		r.x = (Sint16)halfsize;
+		r.y = (Sint16)halfsize;
 		SDL_FillRect(testx1, &r, 0x993399);
 
 		r.x = 0;
-		r.y = halfsize;
+		r.y = (Sint16)halfsize;
 		SDL_FillRect(testx1, &r, 0x999933);
 
-		r.x = halfsize;
+		r.x = (Sint16)halfsize;
 		r.y = 0;
 		SDL_FillRect(testx1, &r, 0x333399);
 
 		testx2 = zoomSurface(testx1, 2.0, 2.0, 0);
 
 		ref = SDL_CreateRGBSurface(SDL_SWSURFACE, size, size, 24, 0, 0, 0, 0);
-		r.w = size;
-		r.h = size;
+		r.w = (Uint16)size;
+		r.h = (Uint16)size;
 		r.x = 0;
 		r.y = 0;
 		SDL_FillRect(ref, &r, 0xFFFFFF);
@@ -418,24 +418,24 @@ void AccuracyTest1(SDL_Surface *screen)
 		target.h = 0;
 		SDL_BlitSurface(testx1, 0, screen, &target);
 
-		target.x = size;
+		target.x = (Sint16)size;
 		target.y = 20;
 		SDL_BlitSurface(ref, 0, screen, &target);
 
 		target.x = 0;
-		target.y = 20 + size;
+		target.y = (Sint16)(20 + size);
 		SDL_BlitSurface(ref, 0, screen, &target);
 
-		target.x = doublesize + 20;
+		target.x = (Sint16)(doublesize + 20);
 		target.y = 20;
 		SDL_BlitSurface(testx2, 0, screen, &target);
 
-		target.x = doublesize + doublesize + 20;
+		target.x = (Sint16)(doublesize + doublesize + 20);
 		target.y = 20;
 		SDL_BlitSurface(ref, 0, screen, &target);
 
-		target.x = doublesize + 20;
-		target.y = 20 + doublesize;
+		target.x = (Sint16)(doublesize + 20);
+		target.y = (Sint16)(20 + doublesize);
 		SDL_BlitSurface(ref, 0, screen, &target);
 
 		SDL_FreeSurface(testx1);
@@ -480,19 +480,19 @@ void AccuracyTest2(SDL_Surface *screen, SDL_Surface *picture)
 		zoomed3 = zoomSurface(picture, (float)factor, -(float)factor, 1);
 		zoomed4 = zoomSurface(picture, -(float)factor, (float)factor, 1);
 
-		target.x = screen->w / 2 - zoomed1->w;
-		target.y = screen->h / 2 - zoomed1->h;
-		target.w = zoomed1->w;
-		target.h = zoomed1->h;
+		target.x = (Sint16)(screen->w / 2 - zoomed1->w);
+		target.y = (Sint16)(screen->h / 2 - zoomed1->h);
+		target.w = (Uint16)zoomed1->w;
+		target.h = (Uint16)zoomed1->h;
 		SDL_BlitSurface(zoomed1, 0, screen, &target);
-		target.x = screen->w / 2;
-		target.y = screen->h / 2;
+		target.x = (Sint16)(screen->w / 2);
+		target.y = (Sint16)(screen->h / 2);
 		SDL_BlitSurface(zoomed2, 0, screen, &target);
-		target.x = screen->w / 2 - zoomed3->w;
-		target.y = screen->h / 2;
+		target.x = (Sint16)(screen->w / 2 - zoomed3->w);
+		target.y = (Sint16)(screen->h / 2);
 		SDL_BlitSurface(zoomed4, 0, screen, &target);
-		target.x = screen->w / 2;
-		target.y = screen->h / 2 - zoomed4->h;
+		target.x = (Sint16)(screen->w / 2);
+		target.y = (Sint16)(screen->h / 2 - zoomed4->h);
 		SDL_BlitSurface(zoomed3, 0, screen, &target);
 
 		SDL_FreeSurface(zoomed1);
@@ -551,7 +551,7 @@ void Draw(SDL_Surface *screen, int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(picture, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(picture, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		if (start <= 1) {
 			sprintf(messageText, "1.  rotozoom: Rotating and zooming");
@@ -616,7 +616,7 @@ void Draw(SDL_Surface *screen, int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(picture, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(picture, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		if (start <= 7) {
 			sprintf(messageText, "7.  rotozoom: Rotating and zooming, no interpolation");
@@ -695,7 +695,7 @@ void Draw(SDL_Surface *screen, int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(picture, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(picture, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		/* New source surface is 32bit with defined RGBA ordering */
 		/* Much faster to do this once rather than the routine on the fly */
@@ -767,7 +767,7 @@ void Draw(SDL_Surface *screen, int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(picture, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(picture, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		/* Excercise flipping functions on 32bit RGBA */
 		printf("Converting 24bit image into 32bit RGBA surface ...\n");
@@ -835,7 +835,7 @@ void Draw(SDL_Surface *screen, int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(picture, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(picture, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		/* Excercise flipping functions on 32bit RGBA */
 		fprintf(stderr, "Converting 24bit image into 32bit RGBA surface ...\n");
@@ -886,7 +886,7 @@ void Draw(SDL_Surface *screen, int start, int end)
 		}
 
 		/* Add white frame */
-		rectangleColor(picture, 0, 0, picture->w - 1, picture->h - 1, 0xffffffff);
+		rectangleColor(picture, 0, 0, (Sint16)(picture->w - 1), (Sint16)(picture->h - 1), 0xffffffff);
 
 		/* New source surface is 32bit with defined RGBA ordering */
 		printf("Converting 24bit image into 32bit RGBA surface ...\n");

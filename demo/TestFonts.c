@@ -64,7 +64,7 @@ void ClearScreen(SDL_Surface *screen)
 int FileExists(const char *filename)
 {
 	FILE *file;
-	if (file = fopen(filename, "r")) {
+	if ((file = fopen(filename, "r")) != NULL) {
 		fclose(file);
 		return 1;
 	}
@@ -150,7 +150,7 @@ char *LoadFontFile(int i)
 				}
 			}
 			file = fopen(filename, "r");
-			bytesRead = fread(myfont, fontsize[i], 1, file);
+			bytesRead = (int)fread(myfont, fontsize[i], 1, file);
 			fclose(file);
 		}
 	}
@@ -185,9 +185,9 @@ void Draw(SDL_Surface *screen)
 		/* Set font data and use it */
 		gfxPrimitivesSetFont(myfont, fontw[i], fonth[i]);
 		y += fonth[i];
-		stringRGBA(screen, x, y, fontfile[i], 255, 255, 255, 255);
+		stringRGBA(screen, (Sint16)x, (Sint16)y, fontfile[i], 255, 255, 255, 255);
 		x += 100;
-		stringRGBA(screen, x, y, mytext, 255, 255, 255, 255);
+		stringRGBA(screen, (Sint16)x, (Sint16)y, mytext, 255, 255, 255, 255);
 		y += 10;
 		if (i > 0) {
 			/* Clean up font-data */
@@ -214,9 +214,9 @@ void Draw(SDL_Surface *screen)
 		/* Set font data and use it */
 		gfxPrimitivesSetFont(myfont, fontw[i], fonth[i]);
 		y += fonth[i];
-		stringRGBA(screen, x, y, fontfile[i], 255, 255, 255, 255);
+		stringRGBA(screen, (Sint16)x, (Sint16)y, fontfile[i], 255, 255, 255, 255);
 		x -= 100;
-		stringRGBA(screen, x, y, mytext, 255, 255, 255, 255);
+		stringRGBA(screen, (Sint16)x, (Sint16)y, mytext, 255, 255, 255, 255);
 		y += 10;
 		if (i > 0) {
 			/* Clean up font-data */
@@ -244,9 +244,9 @@ void Draw(SDL_Surface *screen)
 		/* Set font data and use it */
 		gfxPrimitivesSetFont(myfont, fontw[i], fonth[i]);
 		x += fonth[i];
-		stringRGBA(screen, x, y, fontfile[i], 255, 255, 255, 255);
+		stringRGBA(screen, (Sint16)x, (Sint16)y, fontfile[i], 255, 255, 255, 255);
 		y += 100;
-		stringRGBA(screen, x, y, mytext, 255, 255, 255, 255);
+		stringRGBA(screen, (Sint16)x, (Sint16)y, mytext, 255, 255, 255, 255);
 		x += 10;
 		if (i > 0) {
 			/* Clean up font-data */
@@ -272,9 +272,9 @@ void Draw(SDL_Surface *screen)
 			/* Set font data and use it */
 			gfxPrimitivesSetFont(myfont, fontw[i], fonth[i]);
 			x += fonth[i];
-			stringRGBA(screen, x, y, fontfile[i], 255, 255, 255, 255);
+			stringRGBA(screen, (Sint16)x, (Sint16)y, fontfile[i], 255, 255, 255, 255);
 			y -= 100;
-			stringRGBA(screen, x, y, mytext, 255, 255, 255, 255);
+			stringRGBA(screen, (Sint16)x, (Sint16)y, mytext, 255, 255, 255, 255);
 			x += 10;
 			if (i > 0) {
 				/* Clean up font-data */
@@ -311,7 +311,7 @@ int main(int argc, char *argv[])
 	while (argc > 1) {
 		--argc;
 		if (strcmp(argv[argc - 1], "-bpp") == 0) {
-			video_bpp = atoi(argv[argc]);
+			video_bpp = (Uint8)atoi(argv[argc]);
 			--argc;
 		} else if (strcmp(argv[argc], "-hw") == 0) {
 			videoflags |= SDL_HWSURFACE;
