@@ -9,10 +9,13 @@
  * at the time they were generated; intentional changes must reference a finding.
  */
 #include <stdio.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "gfxtest.h"
+
+#include "SDL_thread.h"
 
 #include "SDL_gfxPrimitives.h"
 
@@ -845,6 +848,133 @@ static int api_thick_line_blend_once(void *arg)
 	return TEST_COMPLETED;
 }
 
+/* --- Polygon fill ---------------------------------------------------------------------------- */
+
+static SDL_Surface *create_solid_texture(void)
+{
+	SDL_Surface *s = SDL_CreateRGBSurface(SDL_SWSURFACE, 8, 8, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0);
+	if (s != NULL) {
+		SDL_FillRect(s, NULL, 0x00FFFFFF);
+	}
+	return s;
+}
+
+/* Polygons spanning the Sint16 range must not overflow the edge intersection math (PRIM-007);
+   texturedPolygon returns 0 on success (PRIM-013), also when nothing is visible. */
+static int api_polygon_large_coords(void *arg)
+{
+	static const Sint16 vx[] = {-32768, 32767, 0};
+	static const Sint16 vy[] = {-32768, -32768, 32767};
+	static const Sint16 ox[] = {100, 120, 110};
+	static const Sint16 oy[] = {100, 100, 120};
+	SDL_Surface *s = GfxTest_CreateCanvas(64, 64, 32), *texture = create_solid_texture();
+	(void)arg;
+	if (s == NULL || texture == NULL) {
+		SDL_FreeSurface(s);
+		SDL_FreeSurface(texture);
+		return TEST_ABORTED;
+	}
+	GfxTest_AssertCheck(filledPolygonRGBA(s, vx, vy, 3, WHITE, 255) == 0, "filledPolygonRGBA returns 0");
+	GfxTest_AssertCheck(GfxTest_CountPixelsNot(s, 0) == 64 * 64, "filled polygon covers the canvas (%d pixels)", GfxTest_CountPixelsNot(s, 0));
+	GfxTest_ClearCanvas(s, 0, 0, 0);
+	GfxTest_AssertCheck(texturedPolygon(s, vx, vy, 3, texture, 0, 0) == 0, "texturedPolygon returns 0 (PRIM-013)");
+	GfxTest_AssertCheck(GfxTest_CountPixelsNot(s, 0) == 64 * 64, "textured polygon covers the canvas (%d pixels)", GfxTest_CountPixelsNot(s, 0));
+	GfxTest_AssertCheck(texturedPolygon(s, ox, oy, 3, texture, 0, 0) == 0, "texturedPolygon outside the surface returns 0 (PRIM-013)");
+	GfxTest_ClearCanvas(s, 0, 0, 0);
+	/* PERF-001: only the rows inside the clip rectangle are scanned (took seconds before) */
+	GfxTest_AssertCheck(filledPieRGBA(s, 32, 32, 25557, 10, 80, WHITE, 255) == 0, "filledPieRGBA with radius 25557 returns 0");
+	GfxTest_AssertCheck(GfxTest_GetRGB(s, 40, 40) != 0, "huge pie covers the inside of its sector");
+	SDL_FreeSurface(s);
+	SDL_FreeSurface(texture);
+	return TEST_COMPLETED;
+}
+
+static void make_star(Sint16 *vx, Sint16 *vy, int n, int cx, int cy, int r1, int r2)
+{
+	int i;
+	for (i = 0; i < n; i++) {
+		const double a = 2.0 * M_PI * i / n;
+		const int r = (i & 1) ? r2 : r1;
+		vx[i] = (Sint16)(cx + (int)floor(r * cos(a) + 0.5));
+		vy[i] = (Sint16)(cy + (int)floor(r * sin(a) + 0.5));
+	}
+}
+
+/* The caller-provided intersection buffer of the MT functions grows as needed (PRIM-006). */
+static int api_polygon_mt_cache(void *arg)
+{
+	SDL_Surface *s = GfxTest_CreateCanvas(64, 64, 32), *texture = create_solid_texture();
+	Sint16 vx[50], vy[50];
+	int *ints = NULL;
+	int allocated = 0;
+	(void)arg;
+	if (s == NULL || texture == NULL) {
+		SDL_FreeSurface(s);
+		SDL_FreeSurface(texture);
+		return TEST_ABORTED;
+	}
+	make_star(vx, vy, 50, 32, 32, 30, 12);
+	GfxTest_AssertCheck(filledPolygonRGBAMT(s, vx, vy, 3, WHITE, 255, &ints, &allocated) == 0, "MT fill n=3");
+	GfxTest_AssertCheck(ints != NULL && allocated >= 3, "buffer allocated (%d)", allocated);
+	GfxTest_AssertCheck(filledPolygonRGBAMT(s, vx, vy, 50, WHITE, 255, &ints, &allocated) == 0, "MT fill n=50");
+	GfxTest_AssertCheck(allocated >= 50, "buffer grown (%d)", allocated);
+	GfxTest_AssertCheck(texturedPolygonMT(s, vx, vy, 10, texture, 0, 0, &ints, &allocated) == 0, "MT textured n=10");
+	GfxTest_AssertCheck(allocated >= 50, "buffer kept (%d)", allocated);
+	free(ints);
+	SDL_FreeSurface(s);
+	SDL_FreeSurface(texture);
+	return TEST_COMPLETED;
+}
+
+#define POLY_THREADS    4
+#define POLY_ITERATIONS 300
+
+static Uint32 polygon_workload(void)
+{
+	SDL_Surface *s = GfxTest_CreateCanvas(64, 64, 32);
+	Sint16 vx[200], vy[200];
+	Uint32 sum = 0;
+	int i, n;
+	if (s == NULL) {
+		return 0;
+	}
+	for (i = 0; i < POLY_ITERATIONS; i++) {
+		n = 4 + (i * 37) % 196;
+		make_star(vx, vy, n, 32, 32, 30, 10 + i % 15);
+		GfxTest_ClearCanvas(s, 0, 0, 0);
+		filledPolygonRGBA(s, vx, vy, n, WHITE, 255);
+		sum = sum * 31u + (Uint32)GfxTest_CountPixelsNot(s, 0);
+	}
+	SDL_FreeSurface(s);
+	return sum;
+}
+
+static int SDLCALL polygon_thread(void *data)
+{
+	*(Uint32 *)data = polygon_workload();
+	return 0;
+}
+
+/* filledPolygon without MT buffers must be thread-safe (PRIM-002). */
+static int api_polygon_threads(void *arg)
+{
+	SDL_Thread *threads[POLY_THREADS];
+	Uint32 sums[POLY_THREADS];
+	Uint32 expected;
+	int i;
+	(void)arg;
+	expected = polygon_workload();
+	for (i = 0; i < POLY_THREADS; i++) {
+		sums[i] = 0;
+		threads[i] = SDL_CreateThread(polygon_thread, &sums[i]);
+	}
+	for (i = 0; i < POLY_THREADS; i++) {
+		SDL_WaitThread(threads[i], NULL);
+		GfxTest_AssertCheck(sums[i] == expected, "thread %d result %08x equals single-threaded %08x", i, (unsigned int)sums[i],
+			(unsigned int)expected);
+	}
+	return TEST_COMPLETED;
+}
 /* --- Clipping ------------------------------------------------------------------------------- */
 
 #define CLIP_X     16
@@ -1035,6 +1165,10 @@ static const GfxTestCase api_arc_full_ref = {api_arc_full_circle, "api_arc_full_
 static const GfxTestCase api_thick_blend_ref = {api_thick_line_blend_once, "api_thick_line_blend_once", "Semi-transparent thick line blends each pixel once (PRIM-011)", TEST_ENABLED};
 static const GfxTestCase api_clip_ref = {api_clipping, "api_clipping", "Primitives honor SDL_SetClipRect", TEST_ENABLED};
 
+static const GfxTestCase api_poly_large_ref = {api_polygon_large_coords, "api_polygon_large_coords", "Polygon fill with large coordinates (PRIM-007, PRIM-013, PERF-001)", TEST_ENABLED};
+static const GfxTestCase api_poly_mt_ref = {api_polygon_mt_cache, "api_polygon_mt_cache", "MT polygon buffer (PRIM-006)", TEST_ENABLED};
+static const GfxTestCase api_poly_threads_ref = {api_polygon_threads, "api_polygon_threads", "Polygon fill from several threads (PRIM-002)", TEST_ENABLED};
+
 static const GfxTestCase *primitivesTests[] = {
 	&golden_pixel_ref, &golden_hline_vline_ref, &golden_rectangle_ref, &golden_rounded_rectangle_ref, &golden_box_ref,
 	&golden_rounded_box_ref, &golden_line_ref, &golden_aaline_ref, &golden_thick_line_ref, &golden_circle_ref,
@@ -1043,6 +1177,6 @@ static const GfxTestCase *primitivesTests[] = {
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
 	&golden_text_font_ref, &golden_blend_overlap_ref, &golden_8bpp_ref, &golden_16bpp_ref, &golden_24bpp_ref,
 	&api_color_ref, &api_invalid_ref, &api_null_ref, &api_null_crash_ref, &api_null_arrays_ref, &api_clip_ref,
-	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, NULL};
+	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, NULL};
 
 const GfxTestSuite primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

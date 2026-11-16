@@ -9,6 +9,12 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 - Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003); rotozoom functions return
   NULL instead of crashing when a temporary surface cannot be allocated.
+- Filled and textured polygons (and pies, trigons): thread-safe without the `...MT` cache parameters (no global
+  buffer, which also leaked; PRIM-002), correct for coordinates spanning more than 32767 pixels (PRIM-007), and
+  only rows inside the clipping rectangle are processed (huge pies took seconds, PERF-001). The caller-provided
+  cache of the `...MT` functions is grown with `realloc` and stays valid on failure.
+- `texturedPolygon`/`texturedPolygonMT` return 0 on success (returned 1) and for polygons outside the surface
+  (returned -1, PRIM-013).
 - All primitives return -1 for a NULL surface (PRIM-008) and NULL vertex arrays, texture or string (PRIM-009)
   instead of crashing.
 - `arcColor`/`arcRGBA` with a span of 360 degrees draw a full circle instead of nothing (PRIM-005).
