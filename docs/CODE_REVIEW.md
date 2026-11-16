@@ -58,4 +58,5 @@ wrong output), **medium**, **low**.
 | BLD-001 | low | headers | Export macros only handled `_MSC_VER` (MinGW/Cygwin DLLs). | same / "Replace the MMX image filters ..." |
 | SA-105 | low | blit | Unparenthesized macro arguments in `SDL_gfxBlitFunc.h`, switches without default. | "Resolve static analysis findings" |
 
-PRIM-003 (radii between 0 and 1) does not apply to the integer API.
+PRIM-003 (radii between 0 and 1) does not apply to the integer API. ROTO-005 (palette lost by `rotateSurface90Degrees`)
+does not apply either: here the function accepts only 32-bit surfaces.
