@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_framerate.c
+\brief Implementation of the framerate manager.
+*/
+
 #include "SDL_framerate.h"
 
 /*!

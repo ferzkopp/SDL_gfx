@@ -27,12 +27,17 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_gfxPrimitives.h
+\brief Graphics primitives: pixels, lines, rectangles, circles, ellipses, pies, polygons, curves and text on SDL surfaces.
+*/
+
 #ifndef _SDL_gfxPrimitives_h
 #define _SDL_gfxPrimitives_h
 
 #include <math.h>
 #ifndef M_PI
-#define M_PI 3.1415926535897932384626433832795
+#define M_PI 3.1415926535897932384626433832795 /*!< Pi, if not defined by math.h. */
 #endif
 
 #include <SDL.h>
@@ -44,9 +49,9 @@ extern "C" {
 
 	/* ----- Versioning */
 
-#define SDL_GFXPRIMITIVES_MAJOR 2
-#define SDL_GFXPRIMITIVES_MINOR 0
-#define SDL_GFXPRIMITIVES_MICRO 27
+#define SDL_GFXPRIMITIVES_MAJOR 2 /*!< Major version of SDL_gfx. */
+#define SDL_GFXPRIMITIVES_MINOR 0 /*!< Minor version of SDL_gfx. */
+#define SDL_GFXPRIMITIVES_MICRO 27 /*!< Patch version of SDL_gfx. */
 
 	/* ---- Function Prototypes */
 

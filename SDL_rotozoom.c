@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_rotozoom.c
+\brief Implementation of the rotozoomer.
+*/
+
 #ifdef WIN32
 #include <windows.h>
 #endif
@@ -93,6 +98,10 @@ static int _rotozoomIsFinite(double v)
 
 /*!
 \brief Returns colorkey info for a surface
+
+\param src The surface.
+
+\return The color key of the surface (0 if it has none).
 */
 Uint32 _colorkey(SDL_Surface *src)
 {

@@ -25,6 +25,7 @@ option(SDLGFX_DEMOS   "Build the interactive demo programs" ${PROJECT_IS_TOP_LEV
 option(SDLGFX_TESTS   "Build the automated tests (CTest)" ${PROJECT_IS_TOP_LEVEL})
 option(SDLGFX_WERROR  "Treat compiler warnings as errors" OFF)
 option(SDLGFX_ANALYZE "Run the MSVC code analyzer (/analyze) on the library sources" OFF)
+option(SDLGFX_DOCS    "Add the 'docs' target (Doxygen HTML) if Doxygen is found" ${PROJECT_IS_TOP_LEVEL})
 
 if(NOT SDLGFX_SHARED AND NOT SDLGFX_STATIC)
     message(FATAL_ERROR "Enable at least one of SDLGFX_SHARED or SDLGFX_STATIC")
@@ -146,6 +147,30 @@ endif()
 if(SDLGFX_TESTS)
     enable_testing()
     add_subdirectory(test)
+endif()
+
+# API documentation: cmake --build --preset <preset> --target docs -> <build>/docs/html (not installed).
+# Doxygen warnings (e.g. undocumented public symbols) fail the target.
+if(SDLGFX_DOCS)
+    find_package(Doxygen OPTIONAL_COMPONENTS dot)
+    if(DOXYGEN_FOUND)
+        set(SDLGFX_DOCS_OUTPUT "${PROJECT_BINARY_DIR}/docs")
+        if(TARGET Doxygen::dot)
+            set(SDLGFX_DOCS_HAVE_DOT YES)
+            get_filename_component(SDLGFX_DOCS_DOT_PATH "${DOXYGEN_DOT_EXECUTABLE}" DIRECTORY)
+        else()
+            set(SDLGFX_DOCS_HAVE_DOT NO)
+            set(SDLGFX_DOCS_DOT_PATH "")
+        endif()
+        configure_file(docs/Doxyfile.in "${PROJECT_BINARY_DIR}/Doxyfile" @ONLY)
+        add_custom_target(docs
+            COMMAND Doxygen::doxygen "${PROJECT_BINARY_DIR}/Doxyfile"
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            COMMENT "Generating API documentation in ${SDLGFX_DOCS_OUTPUT}/html"
+            VERBATIM)
+    else()
+        message(STATUS "Doxygen not found: no 'docs' target")
+    endif()
 endif()
 
 if(SDLGFX_INSTALL)

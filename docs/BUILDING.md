@@ -17,6 +17,7 @@ Windows (MSVC + Ninja) and Linux.
 - [VS Code](#vs-code)
 - [Tests](#tests)
 - [Build options](#build-options)
+- [API documentation](#api-documentation)
 - [Using an installed SDL_gfx](#using-an-installed-sdl_gfx)
 
 ## Directory layout
@@ -172,6 +173,13 @@ runs a disabled test case to reproduce the finding.
 | `SDLGFX_INSTALL` | top-level | Generate install rules |
 | `SDLGFX_WERROR` | `OFF` | Treat warnings as errors |
 | `SDLGFX_ANALYZE` | `OFF` | Run the MSVC code analyzer on the library sources |
+| `SDLGFX_DOCS` | top-level | Add the `docs` target (Doxygen HTML, needs Doxygen; Graphviz optional) |
+
+## API documentation
+
+`cmake --build --preset win-release --target docs` generates the HTML reference from the Doxygen comments in
+`build/<preset>/docs/html/index.html` (Doxygen is found in `C:\Program Files\doxygen` or on `PATH`). Doxygen
+warnings, e.g. an undocumented public function or parameter, fail the target. The HTML is not committed.
 
 ## Using an installed SDL_gfx
 

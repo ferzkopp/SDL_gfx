@@ -88,6 +88,12 @@ together and then blitted to the screen with transparency intact.
 - `demo/` contains interactive programs (`TestGfxPrimitives`, `TestRotozoom`, `TestFonts`, ...).
 - `test/` contains the automated CTest suites.
 
+## Documentation
+
+API documentation is in the public headers and source files (Doxygen comments); generate the HTML reference with
+`cmake --build --preset win-release --target docs`. Build instructions: [docs/BUILDING.md](docs/BUILDING.md).
+Release history: [CHANGELOG.md](CHANGELOG.md). Code review findings and fixes: [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md).
+
 ## Language interfaces
 
 SDL_gfx has been integrated with the following language interfaces:

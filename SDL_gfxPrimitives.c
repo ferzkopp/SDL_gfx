@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_gfxPrimitives.c
+\brief Implementation of the graphics primitives.
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -39,9 +44,9 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 /* -===================- */
 
-#define DEFAULT_ALPHA_PIXEL_ROUTINE
+#define DEFAULT_ALPHA_PIXEL_ROUTINE /*!< Use the default alpha blending routine in _putPixelAlpha. */
 #undef EXPERIMENTAL_ALPHA_PIXEL_ROUTINE
-#define ALPHA_PIXEL_ADDITIVE_BLEND
+#define ALPHA_PIXEL_ADDITIVE_BLEND /*!< Blend the alpha channel additively in _putPixelAlpha. */
 
 /* ---- Structures */
 
@@ -69,10 +74,10 @@ typedef struct {
 
 /* ----- Defines for pixel clipping tests */
 
-#define clip_xmin(surface) ((surface)->clip_rect.x)
-#define clip_xmax(surface) ((surface)->clip_rect.x + (surface)->clip_rect.w - 1)
-#define clip_ymin(surface) ((surface)->clip_rect.y)
-#define clip_ymax(surface) ((surface)->clip_rect.y + (surface)->clip_rect.h - 1)
+#define clip_xmin(surface) ((surface)->clip_rect.x) /*!< First column of the clip rectangle. */
+#define clip_xmax(surface) ((surface)->clip_rect.x + (surface)->clip_rect.w - 1) /*!< Last column of the clip rectangle. */
+#define clip_ymin(surface) ((surface)->clip_rect.y) /*!< First row of the clip rectangle. */
+#define clip_ymax(surface) ((surface)->clip_rect.y + (surface)->clip_rect.h - 1) /*!< Last row of the clip rectangle. */
 
 /*!
 \brief Internal pixel drawing - fast, no blending, no locking, clipping.
@@ -1982,13 +1987,13 @@ int roundedBoxRGBA(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2,
 /* Clipping based heavily on code from                       */
 /* http://www.ncsa.uiuc.edu/Vis/Graphics/src/clipCohSuth.c   */
 
-#define CLIP_LEFT_EDGE    0x1
-#define CLIP_RIGHT_EDGE   0x2
-#define CLIP_BOTTOM_EDGE  0x4
-#define CLIP_TOP_EDGE     0x8
-#define CLIP_INSIDE(a)    (!(a))
-#define CLIP_REJECT(a, b) ((a) & (b))
-#define CLIP_ACCEPT(a, b) (!((a) | (b)))
+#define CLIP_LEFT_EDGE    0x1 /*!< Outcode bit: left of the clip rectangle. */
+#define CLIP_RIGHT_EDGE   0x2 /*!< Outcode bit: right of the clip rectangle. */
+#define CLIP_BOTTOM_EDGE  0x4 /*!< Outcode bit: below the clip rectangle. */
+#define CLIP_TOP_EDGE     0x8 /*!< Outcode bit: above the clip rectangle. */
+#define CLIP_INSIDE(a)    (!(a)) /*!< True if outcode a is inside the clip rectangle. */
+#define CLIP_REJECT(a, b) ((a) & (b)) /*!< True if a line with outcodes a and b is completely outside. */
+#define CLIP_ACCEPT(a, b) (!((a) | (b))) /*!< True if a line with outcodes a and b is completely inside. */
 
 /*!
 \brief Internal clip-encoding routine.
@@ -2330,7 +2335,7 @@ int boxRGBA(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8 
 /* by Pete Shinners, pete@shinners.org                       */
 /* Originally from pygame, http://pygame.seul.org            */
 
-#define ABS(a) (((a) < 0) ? -(a) : (a))
+#define ABS(a) (((a) < 0) ? -(a) : (a)) /*!< Absolute value. */
 
 /*!
 \brief Draw line with alpha blending.
@@ -2569,8 +2574,8 @@ int lineRGBA(SDL_Surface *dst, Sint16 x1, Sint16 y1, Sint16 x2, Sint16 y2, Uint8
 
 /* AA Line */
 
-#define AAlevels 256
-#define AAbits   8
+#define AAlevels 256 /*!< Number of anti-aliasing intensity levels. */
+#define AAbits   8 /*!< Bits of the anti-aliasing intensity (log2 of AAlevels). */
 
 /*!
 \brief Internal function to draw anti-aliased line with alpha blending and endpoint control.
@@ -6656,7 +6661,7 @@ void _murphyIteration(SDL_gfxMurphyIterator *m, Uint8 miter,
 }
 
 
-#define HYPOT(x, y) sqrt((double)(x) * (double)(x) + (double)(y) * (double)(y))
+#define HYPOT(x, y) sqrt((double)(x) * (double)(x) + (double)(y) * (double)(y)) /*!< Length of the vector (x, y). */
 
 /*!
 \brief Internal function to to draw wide lines with Murphy algorithm.

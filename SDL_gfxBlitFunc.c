@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_gfxBlitFunc.c
+\brief Implementation of the RGBA blitter.
+*/
+
 #include "SDL_gfxBlitFunc.h"
 
 /*!  

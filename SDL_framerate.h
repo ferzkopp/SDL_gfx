@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_framerate.h
+\brief Framerate manager: limits the frame rate of a rendering loop.
+*/
+
 #ifndef _SDL_framerate_h
 #define _SDL_framerate_h
 
@@ -60,11 +65,11 @@ extern "C" {
 	\brief Structure holding the state and timing information of the framerate controller. 
 	*/
 	typedef struct {
-		Uint32 framecount;
-		float rateticks;
-		Uint32 baseticks;
-		Uint32 lastticks;
-		Uint32 rate;
+		Uint32 framecount; /*!< Frames since baseticks (reset when the rate changes or a frame is late). */
+		float rateticks; /*!< Duration of a frame in ms (1000 / rate). */
+		Uint32 baseticks; /*!< Tick count (SDL_GetTicks) at frame 0; 0 means not initialized. */
+		Uint32 lastticks; /*!< Tick count of the previous SDL_framerateDelay call. */
+		Uint32 rate; /*!< Target framerate in Hz (FPS_LOWER_LIMIT to FPS_UPPER_LIMIT). */
 	} FPSmanager;
 
 	/* ---- Function Prototypes */

@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_gfxBlitFunc.h
+\brief RGBA-to-RGBA blitter that keeps the alpha channel, and helper macros for custom blitters.
+*/
+
 #ifndef _SDL_gfxBlitFunc_h
 #define _SDL_gfxBlitFunc_h
 
@@ -66,7 +71,7 @@ extern "C" {
 #endif
 #endif
 #ifndef SDL_GFXBLITFUNC_DATA
-#define SDL_GFXBLITFUNC_DATA extern
+#define SDL_GFXBLITFUNC_DATA extern /*!< Declaration of data exported from the library (dllimport/dllexport on Windows). */
 #endif
 
 	/*!
@@ -90,18 +95,18 @@ extern "C" {
 	\brief The structure passed to the low level blit functions.
 	*/
 	typedef struct {
-		Uint8 *s_pixels;
-		int s_width;
-		int s_height;
-		int s_skip;
-		Uint8 *d_pixels;
-		int d_width;
-		int d_height;
-		int d_skip;
-		void *aux_data;
-		SDL_PixelFormat *src;
-		Uint8 *table;
-		SDL_PixelFormat *dst;
+		Uint8 *s_pixels; /*!< First source pixel. */
+		int s_width; /*!< Width of the blitted area in pixels. */
+		int s_height; /*!< Height of the blitted area in pixels. */
+		int s_skip; /*!< Bytes from the end of a source row to the start of the next. */
+		Uint8 *d_pixels; /*!< First destination pixel. */
+		int d_width; /*!< Width of the destination area in pixels. */
+		int d_height; /*!< Height of the destination area in pixels. */
+		int d_skip; /*!< Bytes from the end of a destination row to the start of the next. */
+		void *aux_data; /*!< Additional data for the blit function. */
+		SDL_PixelFormat *src; /*!< Source pixel format. */
+		Uint8 *table; /*!< Color lookup table (unused). */
+		SDL_PixelFormat *dst; /*!< Destination pixel format. */
 	} SDL_gfxBlitInfo;
 
 	/*!

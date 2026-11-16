@@ -180,7 +180,7 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 - update to MinGW make file (Sergio Padrino, sweetlilmre)
 - fix uninitialised variables in _putPixelAlpha() (Paul Pedriana)
 - reverted to original alpha routine in _putPixelAlpha() as new one was causing issues in 16bbp
-  new routine #define has been renamed to EXPERIMENTAL_ALPHA_PIXEL_ROUTINE
+  new routine `#define` has been renamed to EXPERIMENTAL_ALPHA_PIXEL_ROUTINE
   original is now DEFAULT_ALPHA_PIXEL_ROUTINE
 - added colorkey handling patch to rotozoom (Sergio Padrino)
 - downgraded optimization to -O for asm compatibility with gcc4

@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_rotozoom.h
+\brief Rotozoomer: rotate, zoom, shrink and flip SDL surfaces.
+*/
+
 #ifndef _SDL_rotozoom_h
 #define _SDL_rotozoom_h
 
@@ -38,7 +43,7 @@ extern "C" {
 #endif
 
 #ifndef M_PI
-#define M_PI 3.141592654
+#define M_PI 3.141592654 /*!< Pi, if not defined by math.h. */
 #endif
 
 #include <SDL.h>

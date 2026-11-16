@@ -27,6 +27,11 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 
 */
 
+/*!
+\file SDL_imageFilter.h
+\brief Image filters: arithmetic, logic and convolution functions on byte buffers.
+*/
+
 #ifndef _SDL_imageFilter_h
 #define _SDL_imageFilter_h
 
