@@ -281,11 +281,30 @@ Uint32 GfxTest_GetPixel(SDL_Surface *s, int x, int y)
 	return v;
 }
 
+/* Expands a pixel value to 8-bit channels like classic SDL 1.2 (value << loss), independent of the SDL 1.2 provider:
+   sdl12-compat expands 5/6-bit channels to the full range (31 -> 255 instead of 248). */
+static Uint32 pixel_to_rgb(const SDL_PixelFormat *f, Uint32 p)
+{
+	Uint32 r, g, b;
+	if (f->palette != NULL) {
+		const SDL_Color *c = &f->palette->colors[p < (Uint32)f->palette->ncolors ? p : 0];
+		return ((Uint32)c->r << 16) | ((Uint32)c->g << 8) | (Uint32)c->b;
+	}
+	r = ((p & f->Rmask) >> f->Rshift) << f->Rloss;
+	g = ((p & f->Gmask) >> f->Gshift) << f->Gloss;
+	b = ((p & f->Bmask) >> f->Bshift) << f->Bloss;
+	return ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF);
+}
+
 Uint32 GfxTest_GetRGB(SDL_Surface *s, int x, int y)
 {
-	Uint8 r, g, b;
-	SDL_GetRGB(GfxTest_GetPixel(s, x, y), s->format, &r, &g, &b);
-	return ((Uint32)r << 16) | ((Uint32)g << 8) | (Uint32)b;
+	return pixel_to_rgb(s->format, GfxTest_GetPixel(s, x, y));
+}
+
+int GfxTest_IsSdl12Compat(void)
+{
+	/* Classic SDL 1.2 ends at 1.2.15; sdl12-compat starts at 1.2.50 */
+	return SDL_Linked_Version()->patch >= 50;
 }
 
 int GfxTest_CountPixelsNot(SDL_Surface *s, Uint32 rgb)
@@ -301,39 +320,41 @@ int GfxTest_CountPixelsNot(SDL_Surface *s, Uint32 rgb)
 	return count;
 }
 
-/* Converts to 24-bit RGB with the same blit SDL_SaveBMP uses, so canvases of any depth compare
-   exactly with the stored BMPs. */
+/* Converts to a 24-bit RGB surface pixel by pixel (see pixel_to_rgb), so canvases of any depth compare exactly with the
+   stored BMPs with either SDL 1.2 provider. */
 static SDL_Surface *to_rgb24(SDL_Surface *src)
 {
 	SDL_Surface *dst;
-	Uint32 flags = src->flags & (SDL_SRCALPHA | SDL_SRCCOLORKEY);
-	Uint8 alpha = src->format->alpha;
-	Uint32 colorkey = src->format->colorkey;
+	int x, y;
 
 	dst = SDL_CreateRGBSurface(SDL_SWSURFACE, src->w, src->h, 24, 0x00FF0000, 0x0000FF00, 0x000000FF, 0);
 	if (dst == NULL) {
 		return NULL;
 	}
-	if (flags & SDL_SRCALPHA) {
-		SDL_SetAlpha(src, 0, alpha);
-	}
-	if (flags & SDL_SRCCOLORKEY) {
-		SDL_SetColorKey(src, 0, colorkey);
-	}
-	SDL_BlitSurface(src, NULL, dst, NULL);
-	if (flags & SDL_SRCALPHA) {
-		SDL_SetAlpha(src, SDL_SRCALPHA, alpha);
-	}
-	if (flags & SDL_SRCCOLORKEY) {
-		SDL_SetColorKey(src, SDL_SRCCOLORKEY, colorkey);
+	for (y = 0; y < src->h; y++) {
+		Uint8 *row = (Uint8 *)dst->pixels + y * dst->pitch;
+		for (x = 0; x < src->w; x++) {
+			Uint32 rgb = GfxTest_GetRGB(src, x, y);
+			/* 24-bit with masks 0xFF0000/0xFF00/0xFF: bytes B, G, R in memory on little endian */
+#if SDL_BYTEORDER == SDL_LIL_ENDIAN
+			row[3 * x + 0] = (Uint8)rgb;
+			row[3 * x + 1] = (Uint8)(rgb >> 8);
+			row[3 * x + 2] = (Uint8)(rgb >> 16);
+#else
+			row[3 * x + 0] = (Uint8)(rgb >> 16);
+			row[3 * x + 1] = (Uint8)(rgb >> 8);
+			row[3 * x + 2] = (Uint8)rgb;
+#endif
+		}
 	}
 	return dst;
 }
 
-int GfxTest_CompareSurfaces(SDL_Surface *a, SDL_Surface *b)
+/* Number of pixels whose channels differ by more than tolerance. */
+static int compare_surfaces(SDL_Surface *a, SDL_Surface *b, int tolerance)
 {
 	SDL_Surface *ca, *cb;
-	int x, y, diff = 0;
+	int x, y, i, diff = 0;
 
 	if (a == NULL || b == NULL || a->w != b->w || a->h != b->h) {
 		return -1;
@@ -349,14 +370,35 @@ int GfxTest_CompareSurfaces(SDL_Surface *a, SDL_Surface *b)
 		const Uint8 *ra = (const Uint8 *)ca->pixels + y * ca->pitch;
 		const Uint8 *rb = (const Uint8 *)cb->pixels + y * cb->pitch;
 		for (x = 0; x < ca->w; x++) {
-			if (memcmp(ra + 3 * x, rb + 3 * x, 3) != 0) {
-				diff++;
+			for (i = 0; i < 3; i++) {
+				if (abs(ra[3 * x + i] - rb[3 * x + i]) > tolerance) {
+					diff++;
+					break;
+				}
 			}
 		}
 	}
 	SDL_FreeSurface(ca);
 	SDL_FreeSurface(cb);
 	return diff;
+}
+
+int GfxTest_CompareSurfaces(SDL_Surface *a, SDL_Surface *b)
+{
+	return compare_surfaces(a, b, 0);
+}
+
+/* Writes the canvas as a 24-bit BMP (provider independent, see to_rgb24). */
+static int save_rgb24(SDL_Surface *canvas, const char *path)
+{
+	int result;
+	SDL_Surface *rgb = to_rgb24(canvas);
+	if (rgb == NULL) {
+		return -1;
+	}
+	result = SDL_SaveBMP(rgb, path);
+	SDL_FreeSurface(rgb);
+	return result;
 }
 
 const char *GfxTest_Path(char *buf, size_t size, const char *dir, const char *file)
@@ -412,7 +454,7 @@ int GfxTest_CompareGolden(SDL_Surface *canvas, const char *name)
 	GfxTest_Path(path, sizeof(path), gfxtest_options.golden_dir, file);
 
 	if (gfxtest_options.generate) {
-		int result = SDL_SaveBMP(canvas, path);
+		int result = save_rgb24(canvas, path);
 		GfxTest_AssertCheck(result == 0, "Write golden image %s", path);
 		return result;
 	}
@@ -421,13 +463,14 @@ int GfxTest_CompareGolden(SDL_Surface *canvas, const char *name)
 	if (!GfxTest_AssertCheck(golden != NULL, "Load golden image %s", path)) {
 		return -1;
 	}
-	diff = GfxTest_CompareSurfaces(canvas, golden);
+	/* sdl12-compat blits (e.g. the cached glyphs of the text functions) with SDL2, which rounds blending differently */
+	diff = compare_surfaces(canvas, golden, GfxTest_IsSdl12Compat() ? 1 : 0);
 	SDL_FreeSurface(golden);
 	GfxTest_AssertCheck(diff == 0, "Canvas matches golden image %s (%d differing pixels)", file, diff);
 	if (diff != 0) {
 		char out[1024];
 		GfxTest_Path(out, sizeof(out), gfxtest_options.output_dir, file);
-		if (SDL_SaveBMP(canvas, out) == 0) {
+		if (save_rgb24(canvas, out) == 0) {
 			GfxTest_Log("Actual image written to %s", out);
 		}
 	}

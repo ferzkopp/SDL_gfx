@@ -249,12 +249,17 @@ static int test_blit_invalid(void *arg)
 	}
 	GfxTest_AssertCheck(SDL_gfxBlitRGBA(NULL, NULL, d, NULL) == -1, "SDL_gfxBlitRGBA(src=NULL) returns -1");
 	GfxTest_AssertCheck(SDL_gfxBlitRGBA(s, NULL, NULL, NULL) == -1, "SDL_gfxBlitRGBA(dst=NULL) returns -1");
-	SDL_LockSurface(d);
-	GfxTest_AssertCheck(SDL_gfxBlitRGBA(s, NULL, d, NULL) == -1, "SDL_gfxBlitRGBA with a locked destination returns -1");
-	SDL_UnlockSurface(d);
-	SDL_LockSurface(s);
-	GfxTest_AssertCheck(SDL_gfxBlitRGBA(s, NULL, d, NULL) == -1, "SDL_gfxBlitRGBA with a locked source returns -1");
-	SDL_UnlockSurface(s);
+	if (GfxTest_IsSdl12Compat()) {
+		/* sdl12-compat does not maintain the 'locked' field of SDL 1.2 surfaces */
+		GfxTest_Log("sdl12-compat: locked surface checks skipped");
+	} else {
+		SDL_LockSurface(d);
+		GfxTest_AssertCheck(SDL_gfxBlitRGBA(s, NULL, d, NULL) == -1, "SDL_gfxBlitRGBA with a locked destination returns -1");
+		SDL_UnlockSurface(d);
+		SDL_LockSurface(s);
+		GfxTest_AssertCheck(SDL_gfxBlitRGBA(s, NULL, d, NULL) == -1, "SDL_gfxBlitRGBA with a locked source returns -1");
+		SDL_UnlockSurface(s);
+	}
 	SDL_FreeSurface(s);
 	SDL_FreeSurface(d);
 	return TEST_COMPLETED;

@@ -84,6 +84,8 @@ void GfxTest_ClearCanvas(SDL_Surface *canvas, Uint8 r, Uint8 g, Uint8 b);
 Uint32 GfxTest_GetPixel(SDL_Surface *s, int x, int y);
 /* Pixel at (x, y) as 0x00RRGGBB (decoded with SDL_GetRGB). */
 Uint32 GfxTest_GetRGB(SDL_Surface *s, int x, int y);
+/* Non-zero when running on sdl12-compat (SDL 1.2 API on top of SDL2) instead of classic SDL 1.2. */
+int GfxTest_IsSdl12Compat(void);
 /* Counts the pixels whose RGB value differs from 0x00RRGGBB. */
 int GfxTest_CountPixelsNot(SDL_Surface *s, Uint32 rgb);
 
