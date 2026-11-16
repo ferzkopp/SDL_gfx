@@ -1140,7 +1140,7 @@ static int api_blend_once(void *arg)
 	return blend_once(cases, (int)(sizeof(cases) / sizeof(cases[0])));
 }
 
-/* Disabled (PRIM-016, maintenance mode): the outlines of roundedRectangle, ellipse, pie, trigon, polygon and
+/* Disabled (PRIM-016, wontfix: SDL_gfx is historic code): the outlines of roundedRectangle, ellipse, pie, trigon, polygon and
    bezier blend the pixels shared by their segments (vertices, joints) or produced twice by the ellipse
    approximation a second time. Fixed in SDL2_gfx. */
 static int api_blend_once_outlines(void *arg)

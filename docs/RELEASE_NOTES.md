@@ -14,7 +14,8 @@ is now the primary repository.
   managers, and `SDL_framerateDelay` after 49.7 days of uptime.
 - **Correct results:** `rotozoomSurfaceXY` with different x/y zoom (GitHub #2), polygons spanning more than 32767
   pixels, full-circle arcs, zero-length thick lines, `SDL_gfxBlitRGBA` blending, `SDL_gfxSetAlpha` on RGBA8888
-  surfaces, copy shortcuts of the image filters.
+  surfaces, copy shortcuts of the image filters, anti-aliased ellipses with large radii, rotozoom with very small zoom
+  factors or sources wider than 32767 pixels.
 - **Thread-safe polygon fills** without the global buffer (which also leaked); huge shapes are clipped to the
   visible rows (much faster).
 
@@ -24,6 +25,8 @@ is now the primary repository.
   `SDL_imageFilterNormalizeLinear` uses the exact scale factor; `Cmax == Cmin` returns -1.
 - `texturedPolygon` returns 0 on success (it returned 1).
 - `SDL_imageFilterMMXdetect`/`MMXon`/`MMXoff` are deprecated no-ops.
+- Known limitation (unchanged): semi-transparent outlines (rounded rectangles, ellipses, pies, trigons, polygons,
+  bezier curves) blend the pixels where their segments meet twice. SDL2_gfx and SDL3_gfx draw them correctly.
 - The build system is CMake (autotools and the Visual Studio projects were removed): `find_package(SDL_gfx)` with
   the targets `SDL_gfx::SDL_gfx`/`SDL_gfx::SDL_gfx-static`, or pkg-config `SDL_gfx`. See [BUILDING.md](https://github.com/ferzkopp/SDL_gfx/blob/v2.0.28/docs/BUILDING.md).
 

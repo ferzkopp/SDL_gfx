@@ -2,7 +2,7 @@
 
 All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 release tarball from ferzkopp.net.
 
-## 2.0.28 (unreleased)
+## 2.0.28 - 2026-11-15
 
 - Fixed `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` with different horizontal and vertical zoom factors
   (ROTO-001, GitHub #2).
@@ -16,6 +16,8 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
   only rows inside the clipping rectangle are processed (huge pies took seconds, PERF-001). The caller-provided
   cache of the `...MT` functions is grown with `realloc` and stays valid on failure.
 - Semi-transparent filled and textured polygons blend the pixel where two spans meet at a vertex once (PRIM-016).
+  Known limitation, not changed in this historic code base: the outlines of rounded rectangles, ellipses, pies,
+  trigons, polygons and bezier curves still blend the pixels where their segments meet twice (fixed in SDL2_gfx).
 - `texturedPolygon`/`texturedPolygonMT` return 0 on success (returned 1) and for polygons outside the surface
   (returned -1, PRIM-013).
 - All primitives return -1 for a NULL surface (PRIM-008) and NULL vertex arrays, texture or string (PRIM-009)
