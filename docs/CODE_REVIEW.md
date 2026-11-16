@@ -27,6 +27,7 @@ wrong output), **medium**, **low**.
 | IMGF-006 | high | imageFilter | Copy shortcuts (`AddByte` with C=0, `ShiftRight` with N=0, ...) called `memcpy` with swapped arguments: the input was overwritten, the output never written. | same |
 | ROTO-001 | high | rotozoom | `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` mixed up `zoomx` and `zoomy` (GitHub SDL_gfx#2). | "Fix rotozoom with different x/y zoom, 8-bit flips and NULL FPS manager" |
 | ROTO-002 | high | rotozoom | 8-bit zoom with negative factors stored signed steps in `Uint32` tables: wild pointer and crash on 64-bit. | same |
+| ROTO-004 | medium | rotozoom | NaN/infinite angles or zoom factors and sizes beyond the `int` range were converted to `int` (undefined behavior, garbage sizes). | "Reject NaN, infinite and huge rotozoom parameters" |
 | PRIM-008 | high | primitives | Most primitives dereferenced a NULL surface. | "Fix NULL handling, full-turn arcs and thick lines in the primitives" |
 | TOOL-001 | high | imageFilter | MSVC 19.51 `/O2` miscompiles `abs()` of a byte difference (`SDL_imageFilterAbsDiff` wrong in Release). | "Work around MSVC 19.51 optimizer bug" |
 | PORT-001 | high | primitives | Local MSVC `lrint()` replacement: C2169 in Release builds. | "Fix MSVC Release build" |

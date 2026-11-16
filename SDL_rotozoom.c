@@ -31,6 +31,7 @@ Andreas Schiffler -- aschiffler at ferzkopp dot net
 #include <windows.h>
 #endif
 
+#include <float.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -76,6 +77,19 @@ to a situation where the program can segfault.
 \brief Lower limit of absolute zoom factor or rotation degrees.
 */
 #define VALUE_LIMIT 0.001
+
+/*!
+\brief Largest width or height of a destination surface: keeps size and pitch math within int (ROTO-004).
+*/
+#define MAX_DST_SIZE 0x0FFFFFFF
+
+/*!
+\brief Internal check for a finite (not NaN, not infinite) double.
+*/
+static int _rotozoomIsFinite(double v)
+{
+	return (v == v) && (v <= DBL_MAX) && (v >= -DBL_MAX);
+}
 
 /*!
 \brief Returns colorkey info for a surface
@@ -956,8 +970,16 @@ static void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double
 	double *cangle, double *sangle)
 {
 	double x, y, cx, cy, sx, sy;
-	double radangle;
-	int dstwidthhalf, dstheighthalf;
+	double radangle, wh, hh;
+
+	/* Invalid parameters or a size beyond MAX_DST_SIZE give 0x0 (ROTO-004) */
+	*dstwidth = 0;
+	*dstheight = 0;
+	*sangle = 0.0;
+	*cangle = 1.0;
+	if (!_rotozoomIsFinite(angle) || !_rotozoomIsFinite(zoomx) || !_rotozoomIsFinite(zoomy)) {
+		return;
+	}
 
 	radangle = angle * (M_PI / 180.0);
 	*sangle = sin(radangle);
@@ -971,10 +993,13 @@ static void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double
 	cy = (*cangle * zoomy) * y;
 	sy = (*sangle * zoomy) * y;
 
-	dstwidthhalf = MAX((int)ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))), 1);
-	dstheighthalf = MAX((int)ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))), 1);
-	*dstwidth = 2 * dstwidthhalf;
-	*dstheight = 2 * dstheighthalf;
+	wh = MAX(ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))), 1.0);
+	hh = MAX(ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))), 1.0);
+	if ((wh > (double)(MAX_DST_SIZE / 2)) || (hh > (double)(MAX_DST_SIZE / 2))) { /* NOLINT(bugprone-integer-division) */
+		return;
+	}
+	*dstwidth = 2 * (int)wh;
+	*dstheight = 2 * (int)hh;
 }
 /*! 
 \brief Returns the size of the resulting target surface for a rotozoomSurfaceXY() call. 
@@ -986,6 +1011,8 @@ static void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double
 \param zoomy The vertical scaling factor.
 \param dstwidth The calculated width of the rotozoomed destination surface.
 \param dstheight The calculated height of the rotozoomed destination surface.
+
+NaN or infinite parameters and sizes above 0x0FFFFFFF give 0x0 (the transformation functions return NULL).
 */
 void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, int *dstwidth, int *dstheight)
 {
@@ -1003,6 +1030,8 @@ void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, do
 \param zoom The scaling factor.
 \param dstwidth The calculated width of the rotozoomed destination surface.
 \param dstheight The calculated height of the rotozoomed destination surface.
+
+NaN or infinite parameters and sizes above 0x0FFFFFFF give 0x0 (the transformation functions return NULL).
 */
 void rotozoomSurfaceSize(int width, int height, double angle, double zoom, int *dstwidth, int *dstheight)
 {
@@ -1067,6 +1096,12 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 	*/
 	if (src == NULL)
 		return (NULL);
+
+	/* Reject NaN and infinite parameters (ROTO-004) */
+	if (!_rotozoomIsFinite(angle) || !_rotozoomIsFinite(zoomx) || !_rotozoomIsFinite(zoomy)) {
+		SDL_SetError("Invalid angle or zoom factor");
+		return NULL;
+	}
 
 	if (src->flags & SDL_SRCCOLORKEY) {
 		colorkey = _colorkey(src);
@@ -1134,6 +1169,13 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 
 		/* Determine target size */
 		_rotozoomSurfaceSizeTrig(rz_src->w, rz_src->h, angle, zoomx, zoomy, &dstwidth, &dstheight, &cangle, &sangle);
+		if ((dstwidth == 0) || (dstheight == 0)) {
+			if (src_converted) {
+				SDL_FreeSurface(rz_src);
+			}
+			SDL_SetError("Invalid zoom factor or destination too large");
+			return NULL;
+		}
 
 		/*
 		* Inverse mapping (destination -> source) in 16.16 fixed point: source x steps are divided by
@@ -1247,6 +1289,13 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 		* Calculate target size
 		*/
 		zoomSurfaceSize(rz_src->w, rz_src->h, zoomx, zoomy, &dstwidth, &dstheight);
+		if ((dstwidth == 0) || (dstheight == 0)) {
+			if (src_converted) {
+				SDL_FreeSurface(rz_src);
+			}
+			SDL_SetError("Invalid zoom factor or destination too large");
+			return NULL;
+		}
 
 		/*
 		* Alloc space to completely contain the zoomed surface 
@@ -1357,6 +1406,8 @@ The minimum size of the target surface is 1. The input factors can be positive o
 \param zoomy The vertical zoom factor.
 \param dstwidth Pointer to an integer to store the calculated width of the zoomed target surface.
 \param dstheight Pointer to an integer to store the calculated height of the zoomed target surface.
+
+NaN or infinite zoom factors and sizes above 0x0FFFFFFF give 0x0 (zoomSurface returns NULL).
 */
 void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dstwidth, int *dstheight)
 {
@@ -1364,6 +1415,14 @@ void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dst
 	* Make zoom factors positive 
 	*/
 	int flipx, flipy;
+	double w, h;
+
+	/* Invalid parameters or a size beyond MAX_DST_SIZE give 0x0 (ROTO-004) */
+	*dstwidth = 0;
+	*dstheight = 0;
+	if (!_rotozoomIsFinite(zoomx) || !_rotozoomIsFinite(zoomy)) {
+		return;
+	}
 	flipx = (zoomx < 0.0);
 	if (flipx) zoomx = -zoomx;
 	flipy = (zoomy < 0.0);
@@ -1382,8 +1441,13 @@ void zoomSurfaceSize(int width, int height, double zoomx, double zoomy, int *dst
 	/*
 	* Calculate target size 
 	*/
-	*dstwidth = (int)floor(((double)width * zoomx) + 0.5);
-	*dstheight = (int)floor(((double)height * zoomy) + 0.5);
+	w = floor(((double)width * zoomx) + 0.5);
+	h = floor(((double)height * zoomy) + 0.5);
+	if ((w > MAX_DST_SIZE) || (h > MAX_DST_SIZE)) {
+		return;
+	}
+	*dstwidth = (int)w;
+	*dstheight = (int)h;
 	if (*dstwidth < 1) {
 		*dstwidth = 1;
 	}
@@ -1423,6 +1487,12 @@ SDL_Surface *zoomSurface(SDL_Surface *src, double zoomx, double zoomy, int smoot
 	if (src == NULL)
 		return (NULL);
 
+	/* Reject NaN and infinite parameters (ROTO-004) */
+	if (!_rotozoomIsFinite(zoomx) || !_rotozoomIsFinite(zoomy)) {
+		SDL_SetError("Invalid zoom factor");
+		return NULL;
+	}
+
 	/*
 	* Determine if source surface is 32bit or 8bit 
 	*/
@@ -1460,6 +1530,13 @@ SDL_Surface *zoomSurface(SDL_Surface *src, double zoomx, double zoomy, int smoot
 
 	/* Get size if target */
 	zoomSurfaceSize(rz_src->w, rz_src->h, zoomx, zoomy, &dstwidth, &dstheight);
+	if ((dstwidth == 0) || (dstheight == 0)) {
+		if (src_converted) {
+			SDL_FreeSurface(rz_src);
+		}
+		SDL_SetError("Invalid zoom factor or destination too large");
+		return NULL;
+	}
 
 	/*
 	* Alloc space to completely contain the zoomed surface 

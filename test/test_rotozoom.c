@@ -3,6 +3,8 @@
  * rotations, integer shrinking), format handling (8-bit palettes, 24/32-bit) and a golden image
  * for smoothed rotation/zoom.
  */
+#include <math.h>
+
 #include "gfxtest.h"
 
 #include "SDL_rotozoom.h"
@@ -369,6 +371,34 @@ static int test_golden_rotozoom_xy(void *arg)
 	SDL_FreeSurface(canvas);
 	return TEST_COMPLETED;
 }
+/* Non-finite and huge factors are rejected instead of converting NaN/inf/huge sizes to int (ROTO-004). */
+static int test_invalid_factors(void *arg)
+{
+	SDL_Surface *src = create_pattern32(16, 16);
+	int w = -1, h = -1;
+	(void)arg;
+	if (!GfxTest_AssertCheck(src != NULL, "Create pattern")) {
+		return TEST_ABORTED;
+	}
+	GfxTest_AssertCheck(zoomSurface(src, NAN, 1.0, SMOOTHING_OFF) == NULL, "zoomSurface(NaN) returns NULL");
+	GfxTest_AssertCheck(zoomSurface(src, 1.0, INFINITY, SMOOTHING_OFF) == NULL, "zoomSurface(inf) returns NULL");
+	GfxTest_AssertCheck(zoomSurface(src, 1e12, 1.0, SMOOTHING_OFF) == NULL, "zoomSurface(1e12) returns NULL");
+	GfxTest_AssertCheck(rotozoomSurface(src, NAN, 1.0, SMOOTHING_OFF) == NULL, "rotozoomSurface(angle NaN) returns NULL");
+	GfxTest_AssertCheck(rotozoomSurface(src, 30.0, INFINITY, SMOOTHING_OFF) == NULL, "rotozoomSurface(zoom inf) returns NULL");
+	GfxTest_AssertCheck(rotozoomSurfaceXY(src, 30.0, 1e12, 1.0, SMOOTHING_OFF) == NULL, "rotozoomSurfaceXY(1e12) returns NULL");
+	zoomSurfaceSize(16, 16, NAN, 1.0, &w, &h);
+	GfxTest_AssertCheck(w == 0 && h == 0, "zoomSurfaceSize(NaN) is 0x0 (%dx%d)", w, h);
+	zoomSurfaceSize(16, 16, 1e12, 1.0, &w, &h);
+	GfxTest_AssertCheck(w == 0 && h == 0, "zoomSurfaceSize(1e12) is 0x0 (%dx%d)", w, h);
+	rotozoomSurfaceSize(16, 16, 30.0, 1e12, &w, &h);
+	GfxTest_AssertCheck(w == 0 && h == 0, "rotozoomSurfaceSize(1e12) is 0x0 (%dx%d)", w, h);
+	rotozoomSurfaceSizeXY(16, 16, NAN, 1.0, 1.0, &w, &h);
+	GfxTest_AssertCheck(w == 0 && h == 0, "rotozoomSurfaceSizeXY(angle NaN) is 0x0 (%dx%d)", w, h);
+	zoomSurfaceSize(1000, 1, 100.0, 1.0, &w, &h);
+	GfxTest_AssertCheck(w == 100000 && h == 1, "large valid zoom is kept (%dx%d)", w, h);
+	SDL_FreeSurface(src);
+	return TEST_COMPLETED;
+}
 static const GfxTestCase sizeRef = {test_size_functions, "rotozoom_size", "Size calculations", TEST_ENABLED};
 static const GfxTestCase sizeXYRef = {test_size_xy, "rotozoom_size_xy", "rotozoomSurfaceSizeXY (ROTO-001)", TEST_ENABLED};
 static const GfxTestCase zoom8Ref = {test_zoom_8bit_flip, "rotozoom_zoom_8bit_flip", "8-bit zoom with flips (ROTO-002, ROTO-003)", TEST_ENABLED};
@@ -379,6 +409,8 @@ static const GfxTestCase shrinkRef = {test_shrink, "rotozoom_shrink", "shrinkSur
 static const GfxTestCase formatsRef = {test_formats, "rotozoom_formats", "8/24/32-bit handling", TEST_ENABLED};
 static const GfxTestCase goldenRef = {test_golden_rotozoom, "golden_rotozoom", "Golden image: rotozoom", TEST_ENABLED};
 
-static const GfxTestCase *rotozoomTests[] = {&sizeRef, &sizeXYRef, &zoomRef, &rot90Ref, &shrinkRef, &formatsRef, &zoom8Ref, &goldenRef, &goldenXYRef, NULL};
+static const GfxTestCase invalidRef = {test_invalid_factors, "rotozoom_invalid_factors", "NaN, infinite and huge factors (ROTO-004)", TEST_ENABLED};
+
+static const GfxTestCase *rotozoomTests[] = {&sizeRef, &sizeXYRef, &zoomRef, &rot90Ref, &shrinkRef, &formatsRef, &zoom8Ref, &goldenRef, &goldenXYRef, &invalidRef, NULL};
 
 const GfxTestSuite rotozoomTestSuite = {"Rotozoom", NULL, rotozoomTests, NULL};

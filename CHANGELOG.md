@@ -7,6 +7,8 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 - Fixed `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` with different horizontal and vertical zoom factors
   (ROTO-001, GitHub #2).
 - Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
+- Rotozoom functions return NULL (size functions 0x0) for NaN or infinite angles/zoom factors and destinations larger
+  than 0x0FFFFFFF pixels instead of converting them to garbage sizes (ROTO-004).
 - `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003); rotozoom functions return
   NULL instead of crashing when a temporary surface cannot be allocated.
 - Filled and textured polygons (and pies, trigons): thread-safe without the `...MT` cache parameters (no global
