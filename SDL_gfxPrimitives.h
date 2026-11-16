@@ -51,7 +51,7 @@ extern "C" {
 
 #define SDL_GFXPRIMITIVES_MAJOR 2 /*!< Major version of SDL_gfx. */
 #define SDL_GFXPRIMITIVES_MINOR 0 /*!< Minor version of SDL_gfx. */
-#define SDL_GFXPRIMITIVES_MICRO 27 /*!< Patch version of SDL_gfx. */
+#define SDL_GFXPRIMITIVES_MICRO 28 /*!< Patch version of SDL_gfx. */
 
 	/* ---- Function Prototypes */
 

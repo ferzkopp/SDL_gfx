@@ -2,7 +2,7 @@
 
 All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 release tarball from ferzkopp.net.
 
-## Unreleased
+## 2.0.28 (unreleased)
 
 - Fixed `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` with different horizontal and vertical zoom factors
   (ROTO-001, GitHub #2).
@@ -53,7 +53,8 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
   development environment and build a pinned SDL 1.2.
 - Fixed MSVC Release builds (`C2169: lrint: intrinsic function, cannot be defined`): use the C runtime `lrint()`.
 - Moved the test programs to `demo/` and the sample images to `test/data/`; added CTest.
-- Removed the generated HTML documentation from the repository; documentation in `README.md` and `docs/`.
+- Removed the generated HTML documentation from the repository; documentation in `README.md` and `docs/`,
+  HTML API reference with the CMake `docs` target (Doxygen).
 
 ## 2.0.27 - Sun, Dec 10, 2023  4:04:12 PM
 
