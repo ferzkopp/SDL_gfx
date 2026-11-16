@@ -1,0 +1,57 @@
+# SDL_gfx code review
+
+Review of SDL_gfx 2.0.27 done with the 2026 modernization. SDL_gfx is in maintenance mode: only
+correctness, security and portability findings are fixed. Finding IDs are shared with SDL2_gfx
+(see `docs/CODE_REVIEW.md` in the SDL2_gfx repository for the shared findings in detail); each fix
+commit references the IDs, and every finding has a test case in `test/`.
+
+## Method
+
+| Tool / technique | Result (2.0.27 → now) |
+|---|---|
+| Golden-image and unit tests (`test/`, custom harness) | 6 suites; tests documenting bugs were disabled until the fix |
+| MSVC 19.51 `/analyze` (`scripts/analyze.ps1`) | 15 → 0 |
+| clang-tidy 23 (`.clang-tidy`) | 100 → 0 |
+| cppcheck 2.22 | 8 → 0 |
+| Manual review and comparison with SDL2_gfx | see below |
+
+## Findings
+
+Severity: **critical** (wrong results in common use), **high** (crash, memory safety, or clearly
+wrong output), **medium**, **low**.
+
+| ID | Sev. | Area | Summary | Fix commit |
+|---|---|---|---|---|
+| IMGF-002 | critical | imageFilter | Without `USE_MMX` (every x64 build) the MMX helpers returned -1 unnoticed and only the last `length % 8` bytes were computed. | "Replace the MMX image filters with portable C" |
+| IMGF-001 | high | imageFilter | Convolution/Sobel filters existed only as 32-bit x86 MMX assembly; elsewhere they returned without computing. Now portable C with the semantics of the assembly (verified against it in a 32-bit build). | same |
+| IMGF-006 | high | imageFilter | Copy shortcuts (`AddByte` with C=0, `ShiftRight` with N=0, ...) called `memcpy` with swapped arguments: the input was overwritten, the output never written. | same |
+| ROTO-001 | high | rotozoom | `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` mixed up `zoomx` and `zoomy` (GitHub SDL_gfx#2). | "Fix rotozoom with different x/y zoom, 8-bit flips and NULL FPS manager" |
+| ROTO-002 | high | rotozoom | 8-bit zoom with negative factors stored signed steps in `Uint32` tables: wild pointer and crash on 64-bit. | same |
+| PRIM-008 | high | primitives | Most primitives dereferenced a NULL surface. | "Fix NULL handling, full-turn arcs and thick lines in the primitives" |
+| TOOL-001 | high | imageFilter | MSVC 19.51 `/O2` miscompiles `abs()` of a byte difference (`SDL_imageFilterAbsDiff` wrong in Release). | "Work around MSVC 19.51 optimizer bug" |
+| PORT-001 | high | primitives | Local MSVC `lrint()` replacement: C2169 in Release builds. | "Fix MSVC Release build" |
+| BLIT-001 | medium | blit | `GFX_ALPHA_BLEND` used unsigned arithmetic: a source darker than the destination wrapped around (off by one, bits leaking into the neighboring channel). | "Fix blending of darker sources, alpha offset and DLL exports" |
+| BLIT-002 | medium | blit | `SDL_gfxSetAlpha`/`SDL_gfxMultiplyAlpha` assumed the alpha byte of `0xFF000000`: RGBA8888 surfaces got their red channel modified. | same |
+| FRM-001 | medium | framerate | `SDL_initFramerate(NULL)`/`SDL_setFramerate(NULL, …)` crashed. | "Fix rotozoom with ..." |
+| IMGF-003 | medium | imageFilter | `ShiftRightUint`/`ShiftLeftUint` skipped the last word and tail bytes (unaligned reads). | "Replace the MMX image filters ..." |
+| IMGF-005 | medium | imageFilter | `ClipToRange` shortcut tested `Tmax == 25` (typo): clipping to [0, 25] did nothing. | same |
+| PRIM-002 | medium | primitives | Global polygon intersection buffer: leaked and not thread-safe (without the `...MT` parameters). | "Rewrite polygon fill: thread-safe buffer, 64-bit intersections, clipped rows" |
+| PRIM-006 | medium | primitives | Dead, inverted `realloc` failure code in the polygon fill (the failure itself was handled). | same |
+| PRIM-007 | medium | primitives | Polygon edge intersections and their sort comparator overflowed `int` for polygons spanning more than 32767 pixels. | same |
+| PRIM-009 | medium | primitives | NULL vertex arrays, texture or string crashed `bezier`, `texturedPolygon`, `string`. | "Fix NULL handling, ..." |
+| PRIM-011 | medium | primitives | Semi-transparent thick lines were drawn twice (alpha 160 blended to 219 instead of 159). | same |
+| PRIM-013 | medium | primitives | `texturedPolygon` returned 1 on success and -1 for polygons outside the surface. | "Rewrite polygon fill ..." |
+| PERF-001 | medium | primitives | Polygon fill scanned all rows of the polygon, not only the clipping rectangle (huge pies took seconds). | same |
+| SA-101 | medium | primitives | Pie vertex buffer: `sizeof(Uint16)` for `Sint16`, analyzer-unprovable bound (no actual overflow). | "Resolve static analysis findings" |
+| SA-102 | medium | primitives | Negative shift false positives in `arcColor`, unreachable clipping conditions, run-time comparison of two constants. | same |
+| SA-103 | medium | primitives | `realloc` through a `char *` in the polygon buffer code. | removed with the polygon fill rewrite |
+| SA-104 | medium | rotozoom | Unchecked temporary surfaces, dead stores. | "Fix rotozoom with ..." / "Resolve static analysis findings" |
+| IMGF-004 | low | imageFilter | `NormalizeLinear` truncated the scale factor; `Cmax == Cmin` returned 0 without writing. | "Replace the MMX image filters ..." |
+| PRIM-005 | low | primitives | `arcColor(…, 0, 360)` drew nothing. | "Fix NULL handling, ..." |
+| PRIM-010 | low | primitives | A zero-length thick line of width w was a (1.5 w)² off-centre box. | same |
+| PRIM-014 | low | primitives | `texturedPolygon` maps x as `x - texture_dx` but y as `y + texture_dy`. | documented, behavior kept |
+| BLIT-003 | low | blit | `GFX_ALPHA_ADJUST_ARRAY` was declared in the header but not exported from the DLL. | "Fix blending of darker sources, ..." |
+| BLD-001 | low | headers | Export macros only handled `_MSC_VER` (MinGW/Cygwin DLLs). | same / "Replace the MMX image filters ..." |
+| SA-105 | low | blit | Unparenthesized macro arguments in `SDL_gfxBlitFunc.h`, switches without default. | "Resolve static analysis findings" |
+
+PRIM-003 (radii between 0 and 1) does not apply to the integer API.

@@ -5217,8 +5217,8 @@ caller-provided cache is grown with realloc as needed and remains owned by the c
 
 \param n Number of vertices of the polygon.
 \param stackInts Stack buffer with GFX_POLY_STACK_INTS entries.
-\param polyInts Optional caller-provided cache.
-\param polyAllocated Optional size of the caller-provided cache.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns The buffer or NULL if out of memory.
 */
@@ -5346,15 +5346,15 @@ static int _gfxPrimitivesPolyRows(SDL_Surface *dst, const Sint16 *vy, int n, int
 /*!
 \brief Draw filled polygon with alpha blending (multi-threaded capable).
 
-Note: The last two parameters are optional; but are required for multithreaded operation.  
+Note: The last two parameters are optional. Without them a temporary buffer is used, which is thread-safe as well.  
 
 \param dst The surface to draw on.
 \param vx Vertex array containing X coordinates of the points of the filled polygon.
 \param vy Vertex array containing Y coordinates of the points of the filled polygon.
 \param n Number of points in the vertex array. Minimum number is 3.
 \param color The color value of the filled polygon to draw (0xRRGGBBAA). 
-\param polyInts Preallocated, temporary vertex array used for sorting vertices. Required for multithreaded operation; set to NULL otherwise.
-\param polyAllocated Flag indicating if temporary vertex array was allocated. Required for multithreaded operation; set to NULL otherwise.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
 */
@@ -5424,7 +5424,7 @@ int filledPolygonColorMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, i
 /*!
 \brief Draw filled polygon with alpha blending (multi-threaded capable).
 
-Note: The last two parameters are optional; but are required for multithreaded operation.  
+Note: The last two parameters are optional. Without them a temporary buffer is used, which is thread-safe as well.  
 
 \param dst The surface to draw on.
 \param vx Vertex array containing X coordinates of the points of the filled polygon.
@@ -5434,8 +5434,8 @@ Note: The last two parameters are optional; but are required for multithreaded o
 \param g The green value of the filled polygon to draw. 
 \param b The blue value of the filed polygon to draw. 
 \param a The alpha value of the filled polygon to draw.
-\param polyInts Preallocated, temporary vertex array used for sorting vertices. Required for multithreaded operation; set to NULL otherwise.
-\param polyAllocated Flag indicating if temporary vertex array was allocated. Required for multithreaded operation; set to NULL otherwise.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
 */
@@ -5633,11 +5633,12 @@ The last two parameters are optional, but required for multithreaded operation. 
 \param vy array of x vector components
 \param n the amount of vectors in the vx and vy array
 \param texture the sdl surface to use to fill the polygon
-\param texture_dx the offset of the texture relative to the screeen. if you move the polygon 10 pixels 
-to the left and want the texture to apear the same you need to increase the texture_dx value
-\param texture_dy see texture_dx
-\param polyInts preallocated temp array storage for vertex sorting (used for multi-threaded operation)
-\param polyAllocated flag indicating oif the temp array was allocated (used for multi-threaded operation)
+\param texture_dx Horizontal texture offset: the pixel at x uses texture column (x - texture_dx) modulo the texture width.
+\param texture_dy Vertical texture offset: the pixel at y uses texture row (y + texture_dy) modulo the texture height.
+Note the different signs, kept for compatibility (PRIM-014). To move the texture together with a polygon moved
+by (mx, my), add mx to texture_dx and subtract my from texture_dy.
+\param polyInts Optional cache for the intersection buffer (initialize to NULL; release with free()), or NULL.
+\param polyAllocated Optional size of the cache (initialize to 0), or NULL.
 
 \returns Returns 0 on success, -1 on failure.
 */
@@ -5716,9 +5717,10 @@ This standard version is calling multithreaded versions with NULL cache paramete
 \param vy array of x vector components
 \param n the amount of vectors in the vx and vy array
 \param texture the sdl surface to use to fill the polygon
-\param texture_dx the offset of the texture relative to the screeen. if you move the polygon 10 pixels 
-to the left and want the texture to apear the same you need to increase the texture_dx value
-\param texture_dy see texture_dx
+\param texture_dx Horizontal texture offset: the pixel at x uses texture column (x - texture_dx) modulo the texture width.
+\param texture_dy Vertical texture offset: the pixel at y uses texture row (y + texture_dy) modulo the texture height.
+Note the different signs, kept for compatibility (PRIM-014). To move the texture together with a polygon moved
+by (mx, my), add mx to texture_dx and subtract my from texture_dy.
 
 \returns Returns 0 on success, -1 on failure.
 */

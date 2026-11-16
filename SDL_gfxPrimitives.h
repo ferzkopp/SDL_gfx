@@ -213,7 +213,7 @@ extern "C" {
 		const Sint16 *vy, int n, Uint8 r, Uint8 g, Uint8 b, Uint8 a);
 	SDL_GFXPRIMITIVES_SCOPE int texturedPolygon(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, SDL_Surface *texture, int texture_dx, int texture_dy);
 
-	/* (Note: These MT versions are required for multi-threaded operation.) */
+	/* MT versions with an optional, caller-owned intersection buffer cache (all versions are thread-safe). */
 
 	SDL_GFXPRIMITIVES_SCOPE int filledPolygonColorMT(SDL_Surface *dst, const Sint16 *vx, const Sint16 *vy, int n, Uint32 color, int **polyInts, int *polyAllocated);
 	SDL_GFXPRIMITIVES_SCOPE int filledPolygonRGBAMT(SDL_Surface *dst, const Sint16 *vx,
