@@ -26,26 +26,26 @@ TestGfxPrimitives.c: test graphics primitive routines for
 
 #define NUM_RANDOM 512
 
-/* Coordinates */
-static Sint16 rx1[NUM_RANDOM], rx2[NUM_RANDOM], ry1[NUM_RANDOM], ry2[NUM_RANDOM];
+/* Coordinates; one extra element because the line tests use element i + 1 */
+static Sint16 rx1[NUM_RANDOM + 1], rx2[NUM_RANDOM + 1], ry1[NUM_RANDOM + 1], ry2[NUM_RANDOM + 1];
 
 /* Triangles */
-static Sint16 tx1[NUM_RANDOM][3], tx2[NUM_RANDOM][3], ty1[NUM_RANDOM][3], ty2[NUM_RANDOM][3];
+static Sint16 tx1[NUM_RANDOM + 1][3], tx2[NUM_RANDOM + 1][3], ty1[NUM_RANDOM + 1][3], ty2[NUM_RANDOM + 1][3];
 
 /* Squares (made of 2 triangles) */
-static Sint16 sx1[NUM_RANDOM][6], sx2[NUM_RANDOM][6], sy1[NUM_RANDOM][6], sy2[NUM_RANDOM][6];
+static Sint16 sx1[NUM_RANDOM + 1][6], sx2[NUM_RANDOM + 1][6], sy1[NUM_RANDOM + 1][6], sy2[NUM_RANDOM + 1][6];
 
 /* Line widths */
-static Uint8 lw[NUM_RANDOM];
+static Uint8 lw[NUM_RANDOM + 1];
 
 /* Radii and offsets */
-static Sint16 rr1[NUM_RANDOM], rr2[NUM_RANDOM];
+static Sint16 rr1[NUM_RANDOM + 1], rr2[NUM_RANDOM + 1];
 
 /* Start and stop angles */
-static Sint16 a1[NUM_RANDOM], a2[NUM_RANDOM];
+static Sint16 a1[NUM_RANDOM + 1], a2[NUM_RANDOM + 1];
 
 /* RGB colors and alpha */
-static char rr[NUM_RANDOM], rg[NUM_RANDOM], rb[NUM_RANDOM], ra[NUM_RANDOM];
+static Uint8 rr[NUM_RANDOM + 1], rg[NUM_RANDOM + 1], rb[NUM_RANDOM + 1], ra[NUM_RANDOM + 1];
 
 /* Generate an array of random screen coordinates and RGBA values with an offset */
 
@@ -54,7 +54,7 @@ void InitRandomPoints(void)
 	int i;
 	float af;
 
-	for (i = 0; i < NUM_RANDOM; i++) {
+	for (i = 0; i <= NUM_RANDOM; i++) {
 		/* Random points in the 4 quadrants */
 		rx1[i] = rand() % (WIDTH / 2);
 		rx2[i] = WIDTH / 2 + rx1[i];
@@ -203,7 +203,7 @@ void ClearScreen(SDL_Surface *screen, char *title)
 void TestPixel(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -289,7 +289,7 @@ void BenchmarkPixel(SDL_Surface *screen)
 void TestHline(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -375,7 +375,7 @@ void BenchmarkHline(SDL_Surface *screen)
 void TestVline(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -461,7 +461,7 @@ void BenchmarkVline(SDL_Surface *screen)
 void TestRectangle(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -547,7 +547,7 @@ void BenchmarkRectangle(SDL_Surface *screen)
 void TestRoundedRectangle(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -633,7 +633,7 @@ void BenchmarkRoundedRectangle(SDL_Surface *screen)
 void TestRoundedBox(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -719,7 +719,7 @@ void BenchmarkRoundedBox(SDL_Surface *screen)
 void TestBoxTwo(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -805,7 +805,7 @@ void BenchmarkBoxTwo(SDL_Surface *screen)
 void TestBox(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -891,7 +891,7 @@ void BenchmarkBox(SDL_Surface *screen)
 void TestLine(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -977,7 +977,7 @@ void BenchmarkLine(SDL_Surface *screen)
 void TestAALine(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1063,7 +1063,7 @@ void BenchmarkAALine(SDL_Surface *screen)
 void TestThickLine(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1149,7 +1149,7 @@ void BenchmarkThickLine(SDL_Surface *screen)
 void TestThickLineAccuracy(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 	int cx, cy;
 
 	/* Create random points */
@@ -1213,7 +1213,7 @@ void TestThickLineAccuracy(SDL_Surface *screen)
 void TestCircle(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1299,7 +1299,7 @@ void BenchmarkCircle(SDL_Surface *screen)
 void TestAACircle(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1385,7 +1385,7 @@ void BenchmarkAACircle(SDL_Surface *screen)
 void TestFilledCircle(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1471,7 +1471,7 @@ void BenchmarkFilledCircle(SDL_Surface *screen)
 void TestEllipse(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1557,7 +1557,7 @@ void BenchmarkEllipse(SDL_Surface *screen)
 void TestAAEllipse(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1643,7 +1643,7 @@ void BenchmarkAAEllipse(SDL_Surface *screen)
 void TestFilledEllipse(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1729,7 +1729,7 @@ void BenchmarkFilledEllipse(SDL_Surface *screen)
 void TestArc(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1815,7 +1815,7 @@ void BenchmarkArc(SDL_Surface *screen)
 void TestPie(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1901,7 +1901,7 @@ void BenchmarkPie(SDL_Surface *screen)
 void TestFilledPie(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -1987,7 +1987,7 @@ void BenchmarkFilledPie(SDL_Surface *screen)
 void TestTrigon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -2077,7 +2077,7 @@ void BenchmarkTrigon(SDL_Surface *screen)
 void TestTexturedTrigon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 	SDL_Surface *texture;
 
 	/* Create random points */
@@ -2189,7 +2189,7 @@ void BenchmarkTexturedTrigon(SDL_Surface *screen)
 void TestSquarePolygon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -2283,7 +2283,7 @@ void BenchmarkSquarePolygon(SDL_Surface *screen)
 void TestPolygon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -2377,7 +2377,7 @@ void BenchmarkPolygon(SDL_Surface *screen)
 void TestAAPolygon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -2472,7 +2472,7 @@ void BenchmarkAAPolygon(SDL_Surface *screen)
 void TestFilledPolygon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -2566,7 +2566,7 @@ void BenchmarkFilledPolygon(SDL_Surface *screen)
 void TestFilledSquarePolygon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));
@@ -2761,7 +2761,7 @@ void BenchmarkTexturedPolygon(SDL_Surface *screen)
 void TestTexturedSquarePolygon(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 	SDL_Surface *texture;
 
 	/* Load texture surface */
@@ -2880,7 +2880,7 @@ void BenchmarkTexturedSquarePolygon(SDL_Surface *screen)
 void TestBezier(SDL_Surface *screen)
 {
 	int i;
-	char r, g, b;
+	Uint8 r, g, b;
 
 	/* Create random points */
 	srand((int)time(NULL));

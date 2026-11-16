@@ -135,8 +135,6 @@ void Draw(SDL_Surface *screen, char *bmpfile)
 	Uint8 *grayscale, *map, *curmap;
 	double *unrelaxed, *relaxed, *currelax;
 	int mapsize, relaxsize;
-	int rowskip;
-	char *pixel;
 	Uint32 p;
 	int x, y;
 	Uint8 r, g, b, a;
@@ -187,9 +185,7 @@ void Draw(SDL_Surface *screen, char *bmpfile)
 	memset(relaxed, 0, relaxsize);
 
 	printf("Converting image to brightness map\n");
-	pixel = picture->pixels;
 	pixelFormat = picture->format;
-	rowskip = (picture->pitch - picture->w * picture->format->BytesPerPixel);
 	curmap = grayscale;
 	for (y = 0; y < picture->h; y++) {
 		for (x = 0; x < picture->w; x++) {
@@ -205,14 +201,8 @@ void Draw(SDL_Surface *screen, char *bmpfile)
 				dy = 255.0;
 			}
 			*curmap = (Uint8)dy;
-
-			// Next pixel
-			pixel += picture->format->BytesPerPixel;
 			curmap++;
 		}
-
-		// Next row
-		pixel += rowskip;
 	}
 
 	/* --- Prepare relaxation loop --- */
