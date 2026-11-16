@@ -5821,6 +5821,11 @@ static Uint32 charRotation = 0;
 static Uint32 charSize = 8;
 
 /*!
+\brief Largest glyph width or height accepted by gfxPrimitivesSetFont.
+*/
+#define GFX_FONT_MAX_SIZE 4096
+
+/*!
 \brief Sets or resets the current global font data.
 
 The font data array is organized in follows: 
@@ -5830,14 +5835,15 @@ The font data array is organized in follows:
 [bit n] = [0 for transparent pixel|1 for colored pixel]
 
 \param fontdata Pointer to array of font data. Set to NULL, to reset global font to the default 8x8 font.
-\param cw Width of character in bytes. Ignored if fontdata==NULL.
-\param ch Height of character in bytes. Ignored if fontdata==NULL.
+\param cw Width of a character in pixels (1 to 4096). Ignored if fontdata==NULL.
+\param ch Height of a character in pixels (1 to 4096). Ignored if fontdata==NULL. Invalid sizes select the built-in 8x8 font.
 */
 void gfxPrimitivesSetFont(const void *fontdata, Uint32 cw, Uint32 ch)
 {
 	int i;
 
-	if ((fontdata) && (cw) && (ch)) {
+	/* Glyphs larger than GFX_FONT_MAX_SIZE are rejected like a NULL font (size math stays in range) */
+	if ((fontdata) && (cw) && (ch) && (cw <= GFX_FONT_MAX_SIZE) && (ch <= GFX_FONT_MAX_SIZE)) {
 		currentFontdata = fontdata;
 		charWidth = cw;
 		charHeight = ch;
@@ -6035,7 +6041,7 @@ int characterColor(SDL_Surface *dst, Sint16 x, Sint16 y, char c, Uint32 color)
 		/*
 		* Variable setup 
 		*/
-		charpos = currentFontdata + ci * charSize;
+		charpos = currentFontdata + (size_t)ci * charSize;
 		linepos = (Uint8 *)gfxPrimitivesFont[ci]->pixels;
 		pitch = gfxPrimitivesFont[ci]->pitch;
 

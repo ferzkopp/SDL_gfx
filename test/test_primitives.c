@@ -1096,7 +1096,27 @@ static int api_blend_once_outlines(void *arg)
 	static const int cases[] = {4, 10, 13, 15, 17, 19};
 	(void)arg;
 	return blend_once(cases, (int)(sizeof(cases) / sizeof(cases[0])));
-} /* --- Clipping ------------------------------------------------------------------------------- */
+} /* Oversized custom fonts are rejected like a NULL font (size math stays in range). */
+static int api_font_too_large(void *arg)
+{
+	static unsigned char dummy[16];
+	SDL_Surface *a = GfxTest_CreateCanvas(16, 16, 32), *b = GfxTest_CreateCanvas(16, 16, 32);
+	(void)arg;
+	if (a == NULL || b == NULL) {
+		SDL_FreeSurface(a);
+		SDL_FreeSurface(b);
+		return TEST_ABORTED;
+	}
+	gfxPrimitivesSetFont(dummy, 8, 0x01000000);
+	characterRGBA(a, 4, 4, 'A', WHITE, 255);
+	gfxPrimitivesSetFont(NULL, 0, 0);
+	characterRGBA(b, 4, 4, 'A', WHITE, 255);
+	GfxTest_AssertCheck(GfxTest_CompareSurfaces(a, b) == 0, "8 x 16M font falls back to the built-in font");
+	SDL_FreeSurface(a);
+	SDL_FreeSurface(b);
+	return TEST_COMPLETED;
+}
+/* --- Clipping ------------------------------------------------------------------------------- */
 
 #define CLIP_X     16
 #define CLIP_Y     16
@@ -1293,6 +1313,8 @@ static const GfxTestCase api_poly_threads_ref = {api_polygon_threads, "api_polyg
 static const GfxTestCase api_blend_once_ref = {api_blend_once, "api_blend_once", "Semi-transparent primitives blend each pixel once (PRIM-016)", TEST_ENABLED};
 static const GfxTestCase api_blend_outlines_ref = {api_blend_once_outlines, "api_blend_once_outlines", "Outline primitives blend shared pixels once (PRIM-016)", TEST_DISABLED};
 
+static const GfxTestCase api_font_large_ref = {api_font_too_large, "api_font_too_large", "Oversized custom font", TEST_ENABLED};
+
 static const GfxTestCase *primitivesTests[] = {
 	&golden_pixel_ref, &golden_hline_vline_ref, &golden_rectangle_ref, &golden_rounded_rectangle_ref, &golden_box_ref,
 	&golden_rounded_box_ref, &golden_line_ref, &golden_aaline_ref, &golden_thick_line_ref, &golden_circle_ref,
@@ -1301,6 +1323,6 @@ static const GfxTestCase *primitivesTests[] = {
 	&golden_aapolygon_ref, &golden_filled_polygon_ref, &golden_textured_polygon_ref, &golden_bezier_ref, &golden_text_ref,
 	&golden_text_font_ref, &golden_blend_overlap_ref, &golden_8bpp_ref, &golden_16bpp_ref, &golden_24bpp_ref,
 	&api_color_ref, &api_invalid_ref, &api_null_ref, &api_null_crash_ref, &api_null_arrays_ref, &api_clip_ref,
-	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, &api_blend_once_ref, &api_blend_outlines_ref, NULL};
+	&api_thick_point_ref, &api_arc_full_ref, &api_thick_blend_ref, &api_poly_large_ref, &api_poly_mt_ref, &api_poly_threads_ref, &api_blend_once_ref, &api_blend_outlines_ref, &api_font_large_ref, NULL};
 
 const GfxTestSuite primitivesTestSuite = {"Primitives", NULL, primitivesTests, NULL};

@@ -44,6 +44,7 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
   - deprecated: `SDL_imageFilterMMXdetect` (always 0), `SDL_imageFilterMMXoff`/`On`, `AlignStack`/`RestoreStack`
     (no effect); all filters support in-place operation (`Dest == Src`)
 - Worked around an MSVC 19.51 optimizer bug that broke `SDL_imageFilterAbsDiff` in Release builds.
+- `gfxPrimitivesSetFont` rejects glyphs larger than 4096 pixels (uses the built-in font, FONT-002).
 - GitHub is now the primary development repository.
 - Build: replaced autotools, Visual Studio solutions and the "Other Builds" collection with CMake (presets for
   Windows/MSVC and Linux), an exported CMake package (`find_package(SDL_gfx)`, targets `SDL_gfx::SDL_gfx` /

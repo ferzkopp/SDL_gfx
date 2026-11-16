@@ -52,6 +52,7 @@ wrong output), **medium**, **low**.
 | PRIM-005 | low | primitives | `arcColor(…, 0, 360)` drew nothing. | "Fix NULL handling, ..." |
 | PRIM-010 | low | primitives | A zero-length thick line of width w was a (1.5 w)² off-centre box. | same |
 | PRIM-016 | low | primitives | Semi-transparent primitives blend some pixels twice. Fixed for filled/textured polygons (spans meeting at a vertex); the outlines of roundedRectangle, ellipse, pie, trigon, polygon and bezier still blend shared vertices/joints twice (maintenance mode; fixed in SDL2_gfx; documented by the disabled test `api_blend_once_outlines`). | partly fixed ("Blend polygon spans meeting at a vertex once") |
+| FONT-002 | low | primitives/text | `gfxPrimitivesSetFont` accepted any glyph size (offset overflow for huge glyphs). | "Reject oversized custom fonts" |
 | PRIM-014 | low | primitives | `texturedPolygon` maps x as `x - texture_dx` but y as `y + texture_dy`. | documented, behavior kept |
 | BLIT-003 | low | blit | `GFX_ALPHA_ADJUST_ARRAY` was declared in the header but not exported from the DLL. | "Fix blending of darker sources, ..." |
 | BLD-001 | low | headers | Export macros only handled `_MSC_VER` (MinGW/Cygwin DLLs). | same / "Replace the MMX image filters ..." |
