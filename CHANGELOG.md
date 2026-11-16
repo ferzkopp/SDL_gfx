@@ -27,6 +27,18 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
   surfaces got their red channel modified, BLIT-002).
 - `GFX_ALPHA_ADJUST_ARRAY` is exported from the DLL (BLIT-003); MinGW and Cygwin DLL builds use
   `dllexport`/`dllimport` like MSVC (BLD-001).
+- Image filters rewritten in portable C (the MMX inline assembly was removed; SDL_imageFilter.c 7369 -> 1294 lines):
+  - fixed: on x64/MSVC and other non-x86 builds every filter processed only the last `length % 8` bytes (IMGF-002)
+  - fixed: the convolution and Sobel filters compute their result on every platform (they did nothing outside
+    32-bit x86 MMX builds, IMGF-001); the 16-bit saturating arithmetic of the assembly is kept, an addressing bug
+    of the 9x9 kernels and out-of-bounds reads (kernel padding, Sobel widths not a multiple of 8) are fixed
+  - fixed: copy shortcuts (`AddByte` with C=0, `ShiftRight` with N=0, ...) overwrote Src instead of Dest (IMGF-006)
+  - fixed: `ClipToRange(0, 25)` did nothing (IMGF-005)
+  - changed: `ShiftRightUint`/`ShiftLeftUint` process all bytes (native-endian 32-bit words, zero-padded tail,
+    IMGF-003); `NormalizeLinear` uses the exact scale factor, `Cmax == Cmin` returns -1 (IMGF-004)
+  - deprecated: `SDL_imageFilterMMXdetect` (always 0), `SDL_imageFilterMMXoff`/`On`, `AlignStack`/`RestoreStack`
+    (no effect); all filters support in-place operation (`Dest == Src`)
+- Worked around an MSVC 19.51 optimizer bug that broke `SDL_imageFilterAbsDiff` in Release builds.
 - GitHub is now the primary development repository.
 - Build: replaced autotools, Visual Studio solutions and the "Other Builds" collection with CMake (presets for
   Windows/MSVC and Linux), an exported CMake package (`find_package(SDL_gfx)`, targets `SDL_gfx::SDL_gfx` /
