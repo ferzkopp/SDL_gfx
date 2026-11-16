@@ -76,6 +76,11 @@ static int test_alpha_table(void *arg)
 	GfxTest_AssertCheck(t[1] == 15 && t[128] == 180, "A'(1) = 15 and A'(128) = 180 (%u, %u)", (unsigned int)t[1], (unsigned int)t[128]);
 	GfxTest_AssertCheck(monotonic, "The adjusted alpha is monotonic");
 	GfxTest_AssertCheck(brighter, "The adjusted alpha is never below the source alpha");
+	for (i = 0; i < 256; i++) {
+		monotonic &= GFX_ALPHA_ADJUST_ARRAY[i] == t[i];
+	}
+	/* links only if the table is exported from the DLL (BLIT-003) */
+	GfxTest_AssertCheck(monotonic, "GFX_ALPHA_ADJUST_ARRAY matches the blitter");
 	return TEST_COMPLETED;
 }
 
@@ -143,7 +148,7 @@ static int test_blend_brighter(void *arg)
 	return check_blend(0);
 }
 
-/* Disabled until BLIT-001 is fixed: GFX_ALPHA_BLEND computes (sC - dC) with unsigned operands, so a
+/* BLIT-001: GFX_ALPHA_BLEND computed (sC - dC) with unsigned operands, so a
    source channel darker than the destination wraps around: the result is off by one and the
    overflow bits are OR'ed into the neighboring channel/alpha by GFX_PIXEL_FROM_RGBA. */
 static int test_blend_darker(void *arg)
@@ -341,7 +346,7 @@ static int test_alpha_functions(void *arg)
 	return run_alpha_functions(0x00FF0000, 0x0000FF00, 0x000000FF, AMASK);
 }
 
-/* Disabled until BLIT-002 is fixed: the alpha byte offset is hardcoded (byte 3 on little-endian)
+/* BLIT-002: the alpha byte offset was hardcoded (byte 3 on little-endian)
    instead of being derived from Amask, so RGBA8888 surfaces get their red channel modified. */
 static int test_alpha_functions_rgba(void *arg)
 {
@@ -370,11 +375,11 @@ static int test_alpha_invalid(void *arg)
 
 static const GfxTestCase alphaTableRef = {test_alpha_table, "blit_alpha_table", "Adjusted source alpha (GFX_ALPHA_ADJUST_ARRAY)", TEST_ENABLED};
 static const GfxTestCase blendBrighterRef = {test_blend_brighter, "blit_blend_brighter", "Blend formula, source brighter than destination", TEST_ENABLED};
-static const GfxTestCase blendDarkerRef = {test_blend_darker, "blit_blend_darker", "Blend formula, source darker than destination (BLIT-001)", TEST_DISABLED};
+static const GfxTestCase blendDarkerRef = {test_blend_darker, "blit_blend_darker", "Blend formula, source darker than destination (BLIT-001)", TEST_ENABLED};
 static const GfxTestCase clippingRef = {test_clipping, "blit_clipping", "Clipping and return values", TEST_ENABLED};
 static const GfxTestCase blitInvalidRef = {test_blit_invalid, "blit_invalid", "Invalid parameters return -1", TEST_ENABLED};
 static const GfxTestCase alphaRef = {test_alpha_functions, "blit_set_multiply_alpha", "SDL_gfxSetAlpha / SDL_gfxMultiplyAlpha on ARGB8888", TEST_ENABLED};
-static const GfxTestCase alphaRgbaRef = {test_alpha_functions_rgba, "blit_set_multiply_alpha_rgba", "SDL_gfxSetAlpha / SDL_gfxMultiplyAlpha on RGBA8888 (BLIT-002)", TEST_DISABLED};
+static const GfxTestCase alphaRgbaRef = {test_alpha_functions_rgba, "blit_set_multiply_alpha_rgba", "SDL_gfxSetAlpha / SDL_gfxMultiplyAlpha on RGBA8888 (BLIT-002)", TEST_ENABLED};
 static const GfxTestCase alphaInvalidRef = {test_alpha_invalid, "blit_alpha_invalid", "SDL_gfxSetAlpha / SDL_gfxMultiplyAlpha invalid surfaces", TEST_ENABLED};
 
 static const GfxTestCase *blitFuncTests[] = {

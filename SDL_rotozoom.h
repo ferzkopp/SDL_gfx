@@ -57,13 +57,12 @@ extern "C" {
 
 	/* ---- Function Prototypes */
 
-#ifdef _MSC_VER
+/* Windows (MSVC, MinGW, Cygwin): export when building the DLL, import with LIBSDL_GFX_DLL_IMPORT (BLD-001) */
+#if defined(_WIN32) || defined(__CYGWIN__)
 #if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
 #define SDL_ROTOZOOM_SCOPE __declspec(dllexport)
-#else
-#ifdef LIBSDL_GFX_DLL_IMPORT
+#elif defined(LIBSDL_GFX_DLL_IMPORT)
 #define SDL_ROTOZOOM_SCOPE __declspec(dllimport)
-#endif
 #endif
 #endif
 #ifndef SDL_ROTOZOOM_SCOPE

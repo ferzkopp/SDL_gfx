@@ -21,6 +21,12 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 - `thickLineColor`: a zero-length line of width w is a centered w x w square (was 1.5w and off-centre, PRIM-010);
   semi-transparent thick lines blend each pixel once (were blended twice, PRIM-011).
 - `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
+- `SDL_gfxBlitRGBA`: correct blending when a source channel is darker than the destination (was off by one with
+  bits leaking into the neighboring channel, BLIT-001).
+- `SDL_gfxSetAlpha`/`SDL_gfxMultiplyAlpha` modify the alpha channel given by the surface's alpha mask (RGBA8888
+  surfaces got their red channel modified, BLIT-002).
+- `GFX_ALPHA_ADJUST_ARRAY` is exported from the DLL (BLIT-003); MinGW and Cygwin DLL builds use
+  `dllexport`/`dllimport` like MSVC (BLD-001).
 - GitHub is now the primary development repository.
 - Build: replaced autotools, Visual Studio solutions and the "Other Builds" collection with CMake (presets for
   Windows/MSVC and Linux), an exported CMake package (`find_package(SDL_gfx)`, targets `SDL_gfx::SDL_gfx` /

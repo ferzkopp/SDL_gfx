@@ -509,6 +509,21 @@ int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_R
 }
 
 /*!
+\brief Internal function to get the byte offset of the alpha channel in a 32 bit pixel.
+
+Derived from the alpha mask (BLIT-002: it was hardcoded to the byte of 0xFF000000, so RGBA8888 surfaces got
+their red channel modified). Without an alpha channel the byte of 0xFF000000 is used as before.
+*/
+static int _gfxAlphaByteOffset(const SDL_PixelFormat *format)
+{
+	int shift = (format->Amask != 0) ? format->Ashift : 24;
+#if SDL_BYTEORDER == SDL_BIG_ENDIAN
+	return 3 - shift / 8;
+#else
+	return shift / 8;
+#endif
+}
+/*!
 \brief Sets the alpha channel in a 32 bit surface.
 
 Helper function that sets the alpha channel in a 32 bit surface
@@ -522,11 +537,7 @@ Only 32 bit surfaces can be used with this function.
 */
 int SDL_gfxSetAlpha(SDL_Surface *src, Uint8 a)
 {
-#if SDL_BYTEORDER == SDL_BIG_ENDIAN
-	const int alpha_offset = 0;
-#else
-	const int alpha_offset = 3;
-#endif
+	int alpha_offset;
 	int i, j, row_skip;
 	Uint8 *pixels;
 
@@ -550,6 +561,7 @@ int SDL_gfxSetAlpha(SDL_Surface *src, Uint8 a)
 	/* Process */
 	pixels = (Uint8 *)src->pixels;
 	row_skip = (src->pitch - (4 * src->w));
+	alpha_offset = _gfxAlphaByteOffset(src->format);
 	pixels += alpha_offset;
 	for (i = 0; i < src->h; i++) {
 		for (j = 0; j < src->w; j++) {
@@ -585,11 +597,7 @@ Only 32 bit surfaces can be used with this function.
 */
 int SDL_gfxMultiplyAlpha(SDL_Surface *src, Uint8 a)
 {
-#if SDL_BYTEORDER == SDL_BIG_ENDIAN
-	const int alpha_offset = 0;
-#else
-	const int alpha_offset = 3;
-#endif
+	int alpha_offset;
 	int i, j, row_skip;
 	Uint8 *pixels;
 
@@ -618,6 +626,7 @@ int SDL_gfxMultiplyAlpha(SDL_Surface *src, Uint8 a)
 	/* Process */
 	pixels = (Uint8 *)src->pixels;
 	row_skip = (src->pitch - (4 * src->w));
+	alpha_offset = _gfxAlphaByteOffset(src->format);
 	pixels += alpha_offset;
 	for (i = 0; i < src->h; i++) {
 		for (j = 0; j < src->w; j++) {

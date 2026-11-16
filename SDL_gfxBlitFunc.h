@@ -42,22 +42,37 @@ extern "C" {
 #include <SDL_video.h>
 
 
-	extern const unsigned int GFX_ALPHA_ADJUST_ARRAY[256];
 
 	/* ---- Function Prototypes */
 
-#ifdef _MSC_VER
+/* Windows (MSVC, MinGW, Cygwin): export when building the DLL, import with LIBSDL_GFX_DLL_IMPORT (BLD-001) */
+#if defined(_WIN32) || defined(__CYGWIN__)
 #if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
 #define SDL_GFXBLITFUNC_SCOPE __declspec(dllexport)
-#else
-#ifdef LIBSDL_GFX_DLL_IMPORT
+#elif defined(LIBSDL_GFX_DLL_IMPORT)
 #define SDL_GFXBLITFUNC_SCOPE __declspec(dllimport)
-#endif
 #endif
 #endif
 #ifndef SDL_GFXBLITFUNC_SCOPE
 #define SDL_GFXBLITFUNC_SCOPE extern
 #endif
+
+/* Declaration of exported data (BLIT-003: the table was not exported from the DLL) */
+#if defined(_WIN32) || defined(__CYGWIN__)
+#if defined(DLL_EXPORT) && !defined(LIBSDL_GFX_DLL_IMPORT)
+#define SDL_GFXBLITFUNC_DATA extern __declspec(dllexport)
+#elif defined(LIBSDL_GFX_DLL_IMPORT)
+#define SDL_GFXBLITFUNC_DATA extern __declspec(dllimport)
+#endif
+#endif
+#ifndef SDL_GFXBLITFUNC_DATA
+#define SDL_GFXBLITFUNC_DATA extern
+#endif
+
+	/*!
+	\brief Alpha adjustment table used by the blitter (adjusted source alpha for each alpha value).
+	*/
+	SDL_GFXBLITFUNC_DATA const unsigned int GFX_ALPHA_ADJUST_ARRAY[256];
 
 
 	SDL_GFXBLITFUNC_SCOPE int SDL_gfxBlitRGBA(SDL_Surface *src, SDL_Rect *srcrect, SDL_Surface *dst, SDL_Rect *dstrect);
@@ -134,12 +149,14 @@ extern "C" {
 
 	/*!
 	\brief Blend the RGB values of two pixels based on a source alpha value.
+
+	Signed arithmetic: a source channel darker than the destination must not wrap around (BLIT-001).
 	*/
-#define GFX_ALPHA_BLEND(sR, sG, sB, A, dR, dG, dB) \
-	do {                                           \
-		dR = (((sR - dR) * (A)) / 255) + dR;       \
-		dG = (((sG - dG) * (A)) / 255) + dG;       \
-		dB = (((sB - dB) * (A)) / 255) + dB;       \
+#define GFX_ALPHA_BLEND(sR, sG, sB, A, dR, dG, dB)                             \
+	do {                                                                       \
+		dR = (Uint32)((((int)(sR) - (int)(dR)) * (int)(A)) / 255 + (int)(dR)); \
+		dG = (Uint32)((((int)(sG) - (int)(dG)) * (int)(A)) / 255 + (int)(dG)); \
+		dB = (Uint32)((((int)(sB) - (int)(dB)) * (int)(A)) / 255 + (int)(dB)); \
 	} while (0)
 
 	/*!
