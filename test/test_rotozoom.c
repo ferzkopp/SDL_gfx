@@ -51,7 +51,7 @@ static int test_size_functions(void *arg)
 	return TEST_COMPLETED;
 }
 
-/* Disabled until ROTO-001 is fixed: zoomx/zoomy are mixed up in _rotozoomSurfaceSizeTrig. */
+/* ROTO-001: zoomx/zoomy were mixed up in _rotozoomSurfaceSizeTrig. */
 static int test_size_xy(void *arg)
 {
 	int w, h;
@@ -300,14 +300,85 @@ static int test_golden_rotozoom(void *arg)
 	return TEST_COMPLETED;
 }
 
+/* 8-bit zoom with flips (ROTO-002: signed step tables) must map pixels like the 32-bit path. */
+static int test_zoom_8bit_flip(void *arg)
+{
+	SDL_Surface *src, *dst;
+	int x, y, errors, fx, fy;
+	(void)arg;
+	src = SDL_CreateRGBSurface(SDL_SWSURFACE, 9, 7, 8, 0, 0, 0, 0);
+	if (!GfxTest_AssertCheck(src != NULL, "Create 8-bit surface")) {
+		return TEST_ABORTED;
+	}
+	for (y = 0; y < 7; y++) {
+		for (x = 0; x < 9; x++) {
+			((Uint8 *)src->pixels)[y * src->pitch + x] = (Uint8)(y * 9 + x);
+		}
+	}
+	for (fy = 0; fy < 2; fy++) {
+		for (fx = 0; fx < 2; fx++) {
+			double zx = fx ? -2.0 : 2.0, zy = fy ? -3.0 : 3.0;
+			dst = zoomSurface(src, zx, zy, SMOOTHING_OFF);
+			errors = 0;
+			for (y = 0; dst && y < 21; y++) {
+				for (x = 0; x < 18; x++) {
+					int sx = fx ? 8 - x / 2 : x / 2;
+					int sy = fy ? 6 - y / 3 : y / 3;
+					errors += ((Uint8 *)dst->pixels)[y * dst->pitch + x] != (Uint8)(sy * 9 + sx);
+				}
+			}
+			GfxTest_AssertCheck(dst && dst->w == 18 && dst->h == 21 && errors == 0, "8-bit zoom (%g,%g) maps pixels correctly (%d differing pixels)", zx,
+				zy, errors);
+			SDL_FreeSurface(dst);
+		}
+	}
+	GfxTest_AssertCheck(shrinkSurface(src, 0, 1) == NULL, "shrinkSurface factorx=0 returns NULL (ROTO-003)");
+	GfxTest_AssertCheck(shrinkSurface(src, 1, -2) == NULL, "shrinkSurface factory<0 returns NULL (ROTO-003)");
+	SDL_FreeSurface(src);
+	return TEST_COMPLETED;
+}
+
+/* Rotozoom with different horizontal and vertical zoom factors (ROTO-001). */
+static int test_golden_rotozoom_xy(void *arg)
+{
+	SDL_Surface *canvas, *src, *tile[4];
+	int i;
+	(void)arg;
+	canvas = GfxTest_CreateCanvas(64, 64, 32);
+	src = create_pattern32(16, 16);
+	if (canvas == NULL || src == NULL) {
+		SDL_FreeSurface(canvas);
+		SDL_FreeSurface(src);
+		return TEST_ABORTED;
+	}
+	tile[0] = rotozoomSurfaceXY(src, 30.0, 1.75, 0.75, SMOOTHING_OFF);
+	tile[1] = rotozoomSurfaceXY(src, 30.0, 1.75, 0.75, SMOOTHING_ON);
+	tile[2] = rotozoomSurfaceXY(src, 90.0, 0.5, 1.5, SMOOTHING_OFF);
+	tile[3] = rotozoomSurfaceXY(src, -45.0, -1.25, 0.75, SMOOTHING_ON);
+	for (i = 0; i < 4; i++) {
+		SDL_Rect dst = {(Sint16)((i % 2) * 32), (Sint16)((i / 2) * 32), 32, 32};
+		SDL_Rect clip = {0, 0, 32, 32};
+		if (GfxTest_AssertCheck(tile[i] != NULL, "Tile %d created", i)) {
+			SDL_SetAlpha(tile[i], 0, 255); /* copy the color channels without blending */
+			SDL_BlitSurface(tile[i], &clip, canvas, &dst);
+			SDL_FreeSurface(tile[i]);
+		}
+	}
+	SDL_FreeSurface(src);
+	GfxTest_CompareGolden(canvas, "rotozoom_xy");
+	SDL_FreeSurface(canvas);
+	return TEST_COMPLETED;
+}
 static const GfxTestCase sizeRef = {test_size_functions, "rotozoom_size", "Size calculations", TEST_ENABLED};
-static const GfxTestCase sizeXYRef = {test_size_xy, "rotozoom_size_xy", "rotozoomSurfaceSizeXY (ROTO-001)", TEST_DISABLED};
+static const GfxTestCase sizeXYRef = {test_size_xy, "rotozoom_size_xy", "rotozoomSurfaceSizeXY (ROTO-001)", TEST_ENABLED};
+static const GfxTestCase zoom8Ref = {test_zoom_8bit_flip, "rotozoom_zoom_8bit_flip", "8-bit zoom with flips (ROTO-002, ROTO-003)", TEST_ENABLED};
+static const GfxTestCase goldenXYRef = {test_golden_rotozoom_xy, "golden_rotozoom_xy", "Golden image: rotozoom XY (ROTO-001)", TEST_ENABLED};
 static const GfxTestCase zoomRef = {test_zoom_identity_and_flip, "rotozoom_zoom_identity_flip", "Zoom identity, flips, 2x", TEST_ENABLED};
 static const GfxTestCase rot90Ref = {test_rotate90, "rotozoom_rotate90", "rotateSurface90Degrees", TEST_ENABLED};
 static const GfxTestCase shrinkRef = {test_shrink, "rotozoom_shrink", "shrinkSurface", TEST_ENABLED};
 static const GfxTestCase formatsRef = {test_formats, "rotozoom_formats", "8/24/32-bit handling", TEST_ENABLED};
 static const GfxTestCase goldenRef = {test_golden_rotozoom, "golden_rotozoom", "Golden image: rotozoom", TEST_ENABLED};
 
-static const GfxTestCase *rotozoomTests[] = {&sizeRef, &sizeXYRef, &zoomRef, &rot90Ref, &shrinkRef, &formatsRef, &goldenRef, NULL};
+static const GfxTestCase *rotozoomTests[] = {&sizeRef, &sizeXYRef, &zoomRef, &rot90Ref, &shrinkRef, &formatsRef, &zoom8Ref, &goldenRef, &goldenXYRef, NULL};
 
 const GfxTestSuite rotozoomTestSuite = {"Rotozoom", NULL, rotozoomTests, NULL};

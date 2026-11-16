@@ -61,6 +61,10 @@ reset delay interpolation.
 */
 void SDL_initFramerate(FPSmanager *manager)
 {
+	if (manager == NULL) {
+		return;
+	}
+
 	/*
 	* Store some sane values 
 	*/
@@ -84,6 +88,9 @@ Rate values must be between FPS_LOWER_LIMIT and FPS_UPPER_LIMIT inclusive to be 
 */
 int SDL_setFramerate(FPSmanager *manager, Uint32 rate)
 {
+	if (manager == NULL) {
+		return (-1);
+	}
 	if ((rate >= FPS_LOWER_LIMIT) && (rate <= FPS_UPPER_LIMIT)) {
 		manager->framecount = 0;
 		manager->rate = rate;

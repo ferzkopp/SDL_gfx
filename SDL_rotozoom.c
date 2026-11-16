@@ -158,10 +158,10 @@ int _shrinkSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int factorx, int fact
 			sp = (tColorRGBA *)((Uint8 *)oosp + 4 * factorx);
 
 			/* Store result in destination */
-			dp->r = ra / n_average;
-			dp->g = ga / n_average;
-			dp->b = ba / n_average;
-			dp->a = aa / n_average;
+			dp->r = (Uint8)(ra / n_average);
+			dp->g = (Uint8)(ga / n_average);
+			dp->b = (Uint8)(ba / n_average);
+			dp->a = (Uint8)(aa / n_average);
 
 			/*
 			* Advance destination pointer 
@@ -245,7 +245,7 @@ int _shrinkSurfaceY(SDL_Surface *src, SDL_Surface *dst, int factorx, int factory
 			sp = (Uint8 *)((Uint8 *)oosp + factorx);
 
 			/* Store result in destination */
-			*dp = a / n_average;
+			*dp = (Uint8)(a / n_average);
 
 			/*
 			* Advance destination pointer 
@@ -292,10 +292,10 @@ int _zoomSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy, i
 	/*
 	* Allocate memory for row/column increments 
 	*/
-	if ((sax = (int *)malloc((dst->w + 1) * sizeof(Uint32))) == NULL) {
+	if ((sax = (int *)malloc((dst->w + 1) * sizeof(int))) == NULL) {
 		return (-1);
 	}
-	if ((say = (int *)malloc((dst->h + 1) * sizeof(Uint32))) == NULL) {
+	if ((say = (int *)malloc((dst->h + 1) * sizeof(int))) == NULL) {
 		free(sax);
 		return (-1);
 	}
@@ -401,16 +401,16 @@ int _zoomSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy, i
 				*/
 				t1 = ((((c01->r - c00->r) * ex) >> 16) + c00->r) & 0xff;
 				t2 = ((((c11->r - c10->r) * ex) >> 16) + c10->r) & 0xff;
-				dp->r = (((t2 - t1) * ey) >> 16) + t1;
+				dp->r = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				t1 = ((((c01->g - c00->g) * ex) >> 16) + c00->g) & 0xff;
 				t2 = ((((c11->g - c10->g) * ex) >> 16) + c10->g) & 0xff;
-				dp->g = (((t2 - t1) * ey) >> 16) + t1;
+				dp->g = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				t1 = ((((c01->b - c00->b) * ex) >> 16) + c00->b) & 0xff;
 				t2 = ((((c11->b - c10->b) * ex) >> 16) + c10->b) & 0xff;
-				dp->b = (((t2 - t1) * ey) >> 16) + t1;
+				dp->b = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				t1 = ((((c01->a - c00->a) * ex) >> 16) + c00->a) & 0xff;
 				t2 = ((((c11->a - c10->a) * ex) >> 16) + c10->a) & 0xff;
-				dp->a = (((t2 - t1) * ey) >> 16) + t1;
+				dp->a = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				/*
 				* Advance source pointer x
 				*/
@@ -518,7 +518,7 @@ Assumes dst surface was allocated with the correct dimensions.
 int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 {
 	int x, y;
-	Uint32 *sax, *say, *csax, *csay;
+	int *sax, *say, *csax, *csay;
 	int csx, csy;
 	Uint8 *sp, *dp, *csp;
 	int dgap;
@@ -526,10 +526,10 @@ int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 	/*
 	* Allocate memory for row increments 
 	*/
-	if ((sax = (Uint32 *)malloc((dst->w + 1) * sizeof(Uint32))) == NULL) {
+	if ((sax = (int *)malloc((dst->w + 1) * sizeof(int))) == NULL) {
 		return (-1);
 	}
-	if ((say = (Uint32 *)malloc((dst->h + 1) * sizeof(Uint32))) == NULL) {
+	if ((say = (int *)malloc((dst->h + 1) * sizeof(int))) == NULL) {
 		free(sax);
 		return (-1);
 	}
@@ -537,7 +537,7 @@ int _zoomSurfaceY(SDL_Surface *src, SDL_Surface *dst, int flipx, int flipy)
 	/*
 	* Pointer setup 
 	*/
-	sp = csp = (Uint8 *)src->pixels;
+	csp = (Uint8 *)src->pixels;
 	dp = (Uint8 *)dst->pixels;
 	dgap = dst->pitch - dst->w;
 
@@ -628,13 +628,15 @@ Assumes dst surface was allocated with the correct dimensions.
 \param dst Destination surface.
 \param cx Horizontal center coordinate.
 \param cy Vertical center coordinate.
-\param isin Integer version of sine of angle.
-\param icos Integer version of cosine of angle.
+\param ixcos Source x step per destination x step (16.16 fixed point: cos(angle) / zoomx).
+\param ixsin Source x step per destination y step (sin(angle) / zoomx).
+\param iysin Source y step per destination x step (sin(angle) / zoomy).
+\param iycos Source y step per destination y step (cos(angle) / zoomy).
 \param flipx Flag indicating horizontal mirroring should be applied.
 \param flipy Flag indicating vertical mirroring should be applied.
 \param smooth Flag indicating anti-aliasing should be used.
 */
-void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int isin, int icos, int flipx, int flipy, int smooth)
+void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int ixcos, int ixsin, int iysin, int iycos, int flipx, int flipy, int smooth)
 {
 	int x, y, t1, t2, dx, dy, xd, yd, sdx, sdy, ax, ay, ex, ey, sw, sh;
 	tColorRGBA c00, c01, c10, c11, cswap;
@@ -646,8 +648,8 @@ void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, i
 	*/
 	xd = ((src->w - dst->w) << 15);
 	yd = ((src->h - dst->h) << 15);
-	ax = (cx << 16) - (icos * cx);
-	ay = (cy << 16) - (isin * cx);
+	ax = (cx << 16) - (ixcos * cx);
+	ay = (cy << 16) - (iysin * cx);
 	sw = src->w - 1;
 	sh = src->h - 1;
 	pc = (tColorRGBA *)dst->pixels;
@@ -659,8 +661,8 @@ void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, i
 	if (smooth) {
 		for (y = 0; y < dst->h; y++) {
 			dy = cy - y;
-			sdx = (ax + (isin * dy)) + xd;
-			sdy = (ay - (icos * dy)) + yd;
+			sdx = (ax + (ixsin * dy)) + xd;
+			sdy = (ay - (iycos * dy)) + yd;
 			for (x = 0; x < dst->w; x++) {
 				dx = (sdx >> 16);
 				dy = (sdy >> 16);
@@ -700,19 +702,19 @@ void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, i
 					ey = (sdy & 0xffff);
 					t1 = ((((c01.r - c00.r) * ex) >> 16) + c00.r) & 0xff;
 					t2 = ((((c11.r - c10.r) * ex) >> 16) + c10.r) & 0xff;
-					pc->r = (((t2 - t1) * ey) >> 16) + t1;
+					pc->r = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 					t1 = ((((c01.g - c00.g) * ex) >> 16) + c00.g) & 0xff;
 					t2 = ((((c11.g - c10.g) * ex) >> 16) + c10.g) & 0xff;
-					pc->g = (((t2 - t1) * ey) >> 16) + t1;
+					pc->g = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 					t1 = ((((c01.b - c00.b) * ex) >> 16) + c00.b) & 0xff;
 					t2 = ((((c11.b - c10.b) * ex) >> 16) + c10.b) & 0xff;
-					pc->b = (((t2 - t1) * ey) >> 16) + t1;
+					pc->b = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 					t1 = ((((c01.a - c00.a) * ex) >> 16) + c00.a) & 0xff;
 					t2 = ((((c11.a - c10.a) * ex) >> 16) + c10.a) & 0xff;
-					pc->a = (((t2 - t1) * ey) >> 16) + t1;
+					pc->a = (Uint8)((((t2 - t1) * ey) >> 16) + t1);
 				}
-				sdx += icos;
-				sdy += isin;
+				sdx += ixcos;
+				sdy += iysin;
 				pc++;
 			}
 			pc = (tColorRGBA *)((Uint8 *)pc + gap);
@@ -720,8 +722,8 @@ void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, i
 	} else {
 		for (y = 0; y < dst->h; y++) {
 			dy = cy - y;
-			sdx = (ax + (isin * dy)) + xd;
-			sdy = (ay - (icos * dy)) + yd;
+			sdx = (ax + (ixsin * dy)) + xd;
+			sdy = (ay - (iycos * dy)) + yd;
 			for (x = 0; x < dst->w; x++) {
 				dx = (short)(sdx >> 16);
 				dy = (short)(sdy >> 16);
@@ -732,8 +734,8 @@ void _transformSurfaceRGBA(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, i
 					sp += dx;
 					*pc = *sp;
 				}
-				sdx += icos;
-				sdy += isin;
+				sdx += ixcos;
+				sdy += iysin;
 				pc++;
 			}
 			pc = (tColorRGBA *)((Uint8 *)pc + gap);
@@ -754,12 +756,14 @@ Assumes dst surface was allocated with the correct dimensions.
 \param dst Destination surface.
 \param cx Horizontal center coordinate.
 \param cy Vertical center coordinate.
-\param isin Integer version of sine of angle.
-\param icos Integer version of cosine of angle.
+\param ixcos Source x step per destination x step (16.16 fixed point: cos(angle) / zoomx).
+\param ixsin Source x step per destination y step (sin(angle) / zoomx).
+\param iysin Source y step per destination x step (sin(angle) / zoomy).
+\param iycos Source y step per destination y step (cos(angle) / zoomy).
 \param flipx Flag indicating horizontal mirroring should be applied.
 \param flipy Flag indicating vertical mirroring should be applied.
 */
-void transformSurfaceY(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int isin, int icos, int flipx, int flipy)
+void transformSurfaceY(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int ixcos, int ixsin, int iysin, int iycos, int flipx, int flipy)
 {
 	int x, y, dx, dy, xd, yd, sdx, sdy, ax, ay, sw, sh;
 	tColorY *pc, *sp;
@@ -770,8 +774,8 @@ void transformSurfaceY(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int i
 	*/
 	xd = ((src->w - dst->w) << 15);
 	yd = ((src->h - dst->h) << 15);
-	ax = (cx << 16) - (icos * cx);
-	ay = (cy << 16) - (isin * cx);
+	ax = (cx << 16) - (ixcos * cx);
+	ay = (cy << 16) - (iysin * cx);
 	sw = src->w - 1;
 	sh = src->h - 1;
 	pc = (tColorY *)dst->pixels;
@@ -785,8 +789,8 @@ void transformSurfaceY(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int i
 	*/
 	for (y = 0; y < dst->h; y++) {
 		dy = cy - y;
-		sdx = (ax + (isin * dy)) + xd;
-		sdy = (ay - (icos * dy)) + yd;
+		sdx = (ax + (ixsin * dy)) + xd;
+		sdy = (ay - (iycos * dy)) + yd;
 		for (x = 0; x < dst->w; x++) {
 			dx = (short)(sdx >> 16);
 			dy = (short)(sdy >> 16);
@@ -797,8 +801,8 @@ void transformSurfaceY(SDL_Surface *src, SDL_Surface *dst, int cx, int cy, int i
 				sp += (src->pitch * dy + dx);
 				*pc = *sp;
 			}
-			sdx += icos;
-			sdy += isin;
+			sdx += ixcos;
+			sdy += iysin;
 			pc++;
 		}
 		pc += gap;
@@ -918,6 +922,8 @@ SDL_Surface *rotateSurface90Degrees(SDL_Surface *src, int numClockwiseTurns)
 				}
 			}
 		} break;
+		default: /* not reached: normalizedClockwiseTurns is 0..3 */
+			break;
 	}
 	/* end switch */
 
@@ -933,7 +939,10 @@ SDL_Surface *rotateSurface90Degrees(SDL_Surface *src, int numClockwiseTurns)
 
 
 /*!
-\brief Internal target surface sizing function for rotozooms with trig result return. 
+\brief Internal target surface sizing function for rotozooms with trig result return.
+
+The source box (zoomed by zoomx horizontally and zoomy vertically) is rotated around its center; the
+destination is the bounding box of the result (always an even size).
 
 \param width The source surface width.
 \param height The source surface height.
@@ -942,43 +951,35 @@ SDL_Surface *rotateSurface90Degrees(SDL_Surface *src, int numClockwiseTurns)
 \param zoomy The vertical scaling factor.
 \param dstwidth The calculated width of the destination surface.
 \param dstheight The calculated height of the destination surface.
-\param canglezoom The sine of the angle adjusted by the zoom factor.
-\param sanglezoom The cosine of the angle adjusted by the zoom factor.
+\param cangle Returns the cosine of the angle.
+\param sangle Returns the sine of the angle.
 
 */
-void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double zoomx, double zoomy,
+static void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double zoomx, double zoomy,
 	int *dstwidth, int *dstheight,
-	double *canglezoom, double *sanglezoom)
+	double *cangle, double *sangle)
 {
 	double x, y, cx, cy, sx, sy;
 	double radangle;
 	int dstwidthhalf, dstheighthalf;
 
-	/*
-	* Determine destination width and height by rotating a centered source box 
-	*/
 	radangle = angle * (M_PI / 180.0);
-	*sanglezoom = sin(radangle);
-	*canglezoom = cos(radangle);
-	*sanglezoom *= zoomx;
-	*canglezoom *= zoomy;
-	x = (double)(width / 2);
-	y = (double)(height / 2);
-	cx = *canglezoom * x;
-	cy = *canglezoom * y;
-	sx = *sanglezoom * x;
-	sy = *sanglezoom * y;
+	*sangle = sin(radangle);
+	*cangle = cos(radangle);
+	/* Integer halves (truncated for odd sizes) are part of the established result sizes */
+	x = (double)(width / 2); /* NOLINT(bugprone-integer-division) */
+	y = (double)(height / 2); /* NOLINT(bugprone-integer-division) */
+	/* Corner offsets of the zoomed box: horizontal terms use zoomx, vertical terms zoomy (ROTO-001) */
+	cx = (*cangle * zoomx) * x;
+	sx = (*sangle * zoomx) * x;
+	cy = (*cangle * zoomy) * y;
+	sy = (*sangle * zoomy) * y;
 
-	dstwidthhalf = MAX((int)
-						   ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))),
-		1);
-	dstheighthalf = MAX((int)
-							ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))),
-		1);
+	dstwidthhalf = MAX((int)ceil(MAX(MAX(MAX(fabs(cx + sy), fabs(cx - sy)), fabs(-cx + sy)), fabs(-cx - sy))), 1);
+	dstheighthalf = MAX((int)ceil(MAX(MAX(MAX(fabs(sx + cy), fabs(sx - cy)), fabs(-sx + cy)), fabs(-sx - cy))), 1);
 	*dstwidth = 2 * dstwidthhalf;
 	*dstheight = 2 * dstheighthalf;
 }
-
 /*! 
 \brief Returns the size of the resulting target surface for a rotozoomSurfaceXY() call. 
 
@@ -992,9 +993,9 @@ void _rotozoomSurfaceSizeTrig(int width, int height, double angle, double zoomx,
 */
 void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, double zoomy, int *dstwidth, int *dstheight)
 {
-	double dummy_sanglezoom, dummy_canglezoom;
+	double dummy_sangle, dummy_cangle;
 
-	_rotozoomSurfaceSizeTrig(width, height, angle, zoomx, zoomy, dstwidth, dstheight, &dummy_sanglezoom, &dummy_canglezoom);
+	_rotozoomSurfaceSizeTrig(width, height, angle, zoomx, zoomy, dstwidth, dstheight, &dummy_cangle, &dummy_sangle);
 }
 
 /*! 
@@ -1009,9 +1010,9 @@ void rotozoomSurfaceSizeXY(int width, int height, double angle, double zoomx, do
 */
 void rotozoomSurfaceSize(int width, int height, double angle, double zoom, int *dstwidth, int *dstheight)
 {
-	double dummy_sanglezoom, dummy_canglezoom;
+	double dummy_sangle, dummy_cangle;
 
-	_rotozoomSurfaceSizeTrig(width, height, angle, zoom, zoom, dstwidth, dstheight, &dummy_sanglezoom, &dummy_canglezoom);
+	_rotozoomSurfaceSizeTrig(width, height, angle, zoom, zoom, dstwidth, dstheight, &dummy_cangle, &dummy_sangle);
 }
 
 /*!
@@ -1054,13 +1055,14 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 {
 	SDL_Surface *rz_src;
 	SDL_Surface *rz_dst;
-	double zoominv;
-	double sanglezoom, canglezoom, sanglezoominv, canglezoominv;
+	double zoomxinv, zoomyinv;
+	double sangle, cangle;
+	int ixcos, ixsin, iysin, iycos;
 	int dstwidthhalf, dstwidth, dstheighthalf, dstheight;
 	int is32bit;
 	int i, src_converted;
 	int flipx, flipy;
-	Uint8 r, g, b;
+	Uint8 r = 0, g = 0, b = 0;
 	Uint32 colorkey = 0;
 	int colorKeyAvailable = 0;
 
@@ -1097,6 +1099,9 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 				0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff
 #endif
 			);
+		if (rz_src == NULL) {
+			return NULL;
+		}
 		if (colorKeyAvailable)
 			SDL_SetColorKey(src, 0, 0);
 
@@ -1117,7 +1122,7 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 	if (flipy) zoomy = -zoomy;
 	if (zoomx < VALUE_LIMIT) zoomx = VALUE_LIMIT;
 	if (zoomy < VALUE_LIMIT) zoomy = VALUE_LIMIT;
-	zoominv = 65536.0 / (zoomx * zoomx);
+
 
 	/*
 	* Check if we have a rotozoom or just a zoom 
@@ -1132,16 +1137,19 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 		*/
 
 		/* Determine target size */
-		_rotozoomSurfaceSizeTrig(rz_src->w, rz_src->h, angle, zoomx, zoomy, &dstwidth, &dstheight, &canglezoom, &sanglezoom);
+		_rotozoomSurfaceSizeTrig(rz_src->w, rz_src->h, angle, zoomx, zoomy, &dstwidth, &dstheight, &cangle, &sangle);
 
 		/*
-		* Calculate target factors from sin/cos and zoom 
+		* Inverse mapping (destination -> source) in 16.16 fixed point: source x steps are divided by
+		* zoomx, source y steps by zoomy. Written as (trig * zoom) * (65536 / zoom^2) to keep results
+		* identical to earlier versions for zoomx == zoomy.
 		*/
-		sanglezoominv = sanglezoom;
-		canglezoominv = canglezoom;
-		sanglezoominv *= zoominv;
-		canglezoominv *= zoominv;
-
+		zoomxinv = 65536.0 / (zoomx * zoomx);
+		zoomyinv = 65536.0 / (zoomy * zoomy);
+		ixcos = (int)((cangle * zoomx) * zoomxinv);
+		ixsin = (int)((sangle * zoomx) * zoomxinv);
+		iysin = (int)((sangle * zoomy) * zoomyinv);
+		iycos = (int)((cangle * zoomy) * zoomyinv);
 		/* Calculate half size */
 		dstwidthhalf = dstwidth / 2;
 		dstheighthalf = dstheight / 2;
@@ -1166,8 +1174,12 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 		}
 
 		/* Check target */
-		if (rz_dst == NULL)
+		if (rz_dst == NULL) {
+			if (src_converted) {
+				SDL_FreeSurface(rz_src);
+			}
 			return NULL;
+		}
 
 		/* Adjust for guard rows */
 		rz_dst->h = dstheight;
@@ -1193,7 +1205,7 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 			* Call the 32bit transformation routine to do the rotation (using alpha) 
 			*/
 			_transformSurfaceRGBA(rz_src, rz_dst, dstwidthhalf, dstheighthalf,
-				(int)(sanglezoominv), (int)(canglezoominv),
+				ixcos, ixsin, iysin, iycos,
 				flipx, flipy,
 				smooth);
 			/*
@@ -1213,7 +1225,7 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 			* Call the 8bit transformation routine to do the rotation 
 			*/
 			transformSurfaceY(rz_src, rz_dst, dstwidthhalf, dstheighthalf,
-				(int)(sanglezoominv), (int)(canglezoominv),
+				ixcos, ixsin, iysin, iycos,
 				flipx, flipy);
 			if (colorKeyAvailable) {
 				SDL_SetColorKey(rz_dst, SDL_SRCCOLORKEY | SDL_RLEACCEL, _colorkey(rz_src));
@@ -1260,8 +1272,12 @@ SDL_Surface *rotozoomSurfaceXY(SDL_Surface *src, double angle, double zoomx, dou
 		}
 
 		/* Check target */
-		if (rz_dst == NULL)
+		if (rz_dst == NULL) {
+			if (src_converted) {
+				SDL_FreeSurface(rz_src);
+			}
 			return NULL;
+		}
 
 		/* Adjust for guard rows */
 		rz_dst->h = dstheight;
@@ -1559,13 +1575,13 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 	SDL_Surface *rz_dst = NULL;
 	int dstwidth, dstheight;
 	int is32bit;
-	int i, src_converted;
+	int i, src_converted = 0;
 	int haveError = 0;
 
 	/*
 	* Sanity check 
 	*/
-	if (src == NULL) {
+	if ((src == NULL) || (factorx < 1) || (factory < 1)) {
 		return (NULL);
 	}
 
@@ -1652,7 +1668,7 @@ SDL_Surface *shrinkSurface(SDL_Surface *src, int factorx, int factory)
 		* Call the 32bit transformation routine to do the shrinking (using alpha) 
 		*/
 		result = _shrinkSurfaceRGBA(rz_src, rz_dst, factorx, factory);
-		if ((result != 0) || (rz_dst == NULL)) {
+		if (result != 0) {
 			haveError = 1;
 			goto exitShrinkSurface;
 		}

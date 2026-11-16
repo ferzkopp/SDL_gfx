@@ -4,6 +4,12 @@ All notable changes to SDL_gfx. Tag `v2.0.27` matches the official 2.0.27 releas
 
 ## Unreleased
 
+- Fixed `rotozoomSurfaceXY`/`rotozoomSurfaceSizeXY` with different horizontal and vertical zoom factors
+  (ROTO-001, GitHub #2).
+- Fixed a crash when zooming 8-bit surfaces with negative (mirroring) factors on 64-bit platforms (ROTO-002).
+- `shrinkSurface` returns NULL for factors < 1 instead of dividing by zero (ROTO-003); rotozoom functions return
+  NULL instead of crashing when a temporary surface cannot be allocated.
+- `SDL_initFramerate`/`SDL_setFramerate` accept a NULL manager (no-op / -1) instead of crashing (FRM-001).
 - GitHub is now the primary development repository.
 - Build: replaced autotools, Visual Studio solutions and the "Other Builds" collection with CMake (presets for
   Windows/MSVC and Linux), an exported CMake package (`find_package(SDL_gfx)`, targets `SDL_gfx::SDL_gfx` /
