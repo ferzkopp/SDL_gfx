@@ -24,7 +24,7 @@ TestABGR.c: test GFX behavior on byteordering
 #define WIDTH  400
 #define HEIGHT 424
 
-void WaitForEvent()
+void WaitForEvent(void)
 {
 	int done;
 	SDL_Event event;

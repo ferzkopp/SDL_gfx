@@ -94,12 +94,12 @@ void print_compare(unsigned char *dst1, unsigned char *dst2)
 	}
 }
 
-void print_line()
+void print_line(void)
 {
 	printf("------------------------------------------------------------------------\n\n\n");
 }
 
-void pause()
+void pause(void)
 {
 	char ch;
 	do {
@@ -181,7 +181,7 @@ int main(int argc, char *argv[])
 		};
 
 		int k;
-		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
+		for (k = 0; k < (int)(sizeof(funcs) / sizeof(struct func)); k++) {
 			Uint32 start;
 			int iter;
 
@@ -265,7 +265,7 @@ int main(int argc, char *argv[])
 		};
 
 		int k;
-		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
+		for (k = 0; k < (int)(sizeof(funcs) / sizeof(struct func)); k++) {
 			Uint32 start;
 			int iter;
 			char call[1024];
@@ -313,7 +313,7 @@ int main(int argc, char *argv[])
 		};
 
 		int k;
-		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
+		for (k = 0; k < (int)(sizeof(funcs) / sizeof(struct func)); k++) {
 			Uint32 start;
 			int iter;
 			char call[1024];
@@ -394,7 +394,7 @@ int main(int argc, char *argv[])
 		};
 
 		int k;
-		for (k = 0; k < sizeof(funcs) / sizeof(struct func); k++) {
+		for (k = 0; k < (int)(sizeof(funcs) / sizeof(struct func)); k++) {
 			Uint32 start;
 			int iter;
 			char call[1024];

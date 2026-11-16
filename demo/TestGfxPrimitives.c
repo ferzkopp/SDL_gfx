@@ -49,7 +49,7 @@ static char rr[NUM_RANDOM], rg[NUM_RANDOM], rb[NUM_RANDOM], ra[NUM_RANDOM];
 
 /* Generate an array of random screen coordinates and RGBA values with an offset */
 
-void InitRandomPoints()
+void InitRandomPoints(void)
 {
 	int i;
 	float af;

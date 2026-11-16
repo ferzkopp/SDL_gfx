@@ -40,7 +40,7 @@ int contours = 20;
 int threshold = 4;
 int w = 640, h = 480;
 
-void HandleEvent()
+void HandleEvent(void)
 {
 	SDL_Event event;
 

@@ -23,7 +23,7 @@ TestGfxTexture.c: test program for textured polygon routine
 #include "SDL_framerate.h"
 #endif
 
-void HandleEvent()
+void HandleEvent(void)
 {
 	SDL_Event event;
 

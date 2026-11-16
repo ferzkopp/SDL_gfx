@@ -165,6 +165,18 @@ extern "C" {
 	} while (0)
 
 	/*!
+	\brief Marks an intended fall through to the next case label (avoids -Wimplicit-fallthrough warnings).
+	*/
+#if defined(__has_attribute)
+#if __has_attribute(fallthrough)
+#define GFX_FALLTHROUGH __attribute__((fallthrough))
+#endif
+#endif
+#ifndef GFX_FALLTHROUGH
+#define GFX_FALLTHROUGH ((void)0)
+#endif
+
+	/*!
 	\brief 4-times unrolled DUFFs loop.
 
 	This is a very useful loop for optimizing blitters. pixel_copy_increment is a statement.
@@ -177,10 +189,13 @@ extern "C" {
 			case 0:                                  \
 				do {                                 \
 					pixel_copy_increment;            \
+					GFX_FALLTHROUGH;                 \
 					case 3:                          \
 						pixel_copy_increment;        \
+						GFX_FALLTHROUGH;             \
 					case 2:                          \
 						pixel_copy_increment;        \
+						GFX_FALLTHROUGH;             \
 					case 1:                          \
 						pixel_copy_increment;        \
 				} while (--n > 0);                   \

@@ -19,7 +19,7 @@ TestShrink.c: test program for shrink routines
 #include "SDL_rotozoom.h"
 #endif
 
-void HandleEvent()
+void HandleEvent(void)
 {
 	SDL_Event event;
 

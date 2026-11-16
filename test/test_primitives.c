@@ -367,7 +367,7 @@ static void scene_text(SDL_Surface *s)
 	gfxPrimitivesSetFontRotation(0);
 }
 
-/* Custom fonts loaded from Fonts/*.fnt (1 and 2 bytes per glyph row) in all four rotations. */
+/* Custom fonts loaded from the .fnt files in Fonts/ (1 and 2 bytes per glyph row) in all four rotations. */
 static void scene_text_font(SDL_Surface *s)
 {
 	size_t size5x7 = 0, size9x15 = 0;

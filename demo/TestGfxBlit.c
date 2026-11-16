@@ -29,7 +29,7 @@ TestGfxBlit.c: test program to check custom RGBA blitter
 #endif
 
 
-void HandleEvent()
+void HandleEvent(void)
 {
 	SDL_Event event;
 
@@ -70,7 +70,7 @@ void ClearScreen(SDL_Surface *screen)
 int Draw(SDL_Surface *screen)
 {
 	int rate, x, y, s;
-	SDL_Rect dest, clip;
+	SDL_Rect dest;
 	SDL_Surface *texture_image;
 	SDL_Surface *texture_target1;
 	SDL_Surface *texture_target2;
@@ -119,12 +119,6 @@ int Draw(SDL_Surface *screen)
 	SDL_gfxSetAlpha(texture_target2, 64);
 	/* Set alpha channel use to per-pixel blending */
 	SDL_SetAlpha(texture_target2, SDL_SRCALPHA, 255);
-
-	/* Define clipping region for left box */
-	clip.x = (Sint16)(width_half - 256 - 10);
-	clip.y = (Sint16)(height_half - 256 / 2);
-	clip.w = 256;
-	clip.h = 256;
 
 	/* Initialize Framerate manager */
 	SDL_initFramerate(&fpsm);

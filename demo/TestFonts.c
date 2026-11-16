@@ -24,7 +24,7 @@ TestFonts.c: test dynamic font loading code
 #define WIDTH  1024
 #define HEIGHT 768
 
-void WaitForEvent()
+void WaitForEvent(void)
 {
 	int done;
 	SDL_Event event;
@@ -149,9 +149,15 @@ char *LoadFontFile(int i)
 					}
 				}
 			}
-			file = fopen(filename, "r");
-			bytesRead = (int)fread(myfont, fontsize[i], 1, file);
-			fclose(file);
+			file = fopen(filename, "rb");
+			bytesRead = file ? (int)fread(myfont, fontsize[i], 1, file) : 0;
+			if (file) {
+				fclose(file);
+			}
+			if (bytesRead != 1) {
+				fprintf(stderr, "Cannot read fontfile: %s\n", filename);
+				exit(-1);
+			}
 		}
 	}
 

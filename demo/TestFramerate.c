@@ -26,7 +26,7 @@ TestFramerate.c: test/sample program for framerate manager
 #define WIDTH  640
 #define HEIGHT 480
 
-void HandleEvent()
+void HandleEvent(void)
 {
 	SDL_Event event;
 

@@ -36,7 +36,7 @@ int delay;
 /* Curren message */
 char *messageText;
 
-void HandleEvent()
+void HandleEvent(void)
 {
 	SDL_Event event;
 
