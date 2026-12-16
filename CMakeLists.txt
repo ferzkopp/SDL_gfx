@@ -120,7 +120,7 @@ if(SDLGFX_SHARED)
     sdlgfx_configure_library(SDL_gfx)
     target_compile_definitions(SDL_gfx PRIVATE DLL_EXPORT INTERFACE LIBSDL_GFX_DLL_IMPORT)
     set_target_properties(SDL_gfx PROPERTIES EXPORT_NAME SDL_gfx RUNTIME_OUTPUT_DIRECTORY "${SDLGFX_RUNTIME_DIR}")
-    if(UNIX AND NOT APPLE)
+    if((UNIX AND NOT APPLE) OR MINGW)
         # Same SONAME as the former libtool build: libSDL_gfx.so.16. 2.0.27 used -version-info 25:1:9 (file
         # version 16.9.1); 2.0.28 changes no interfaces, so only the revision increases (25:2:9 -> 16.9.2).
         set_target_properties(SDL_gfx PROPERTIES SOVERSION 16 VERSION 16.9.2)
